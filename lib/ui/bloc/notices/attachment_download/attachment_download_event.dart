@@ -11,9 +11,9 @@ abstract class AttachmentDownloadEvent extends Equatable {
 
 class DownloadAttachment extends AttachmentDownloadEvent {
   final Notice notice;
-  final int attachmentNumber;
+  final Attachment attachment;
   DownloadAttachment({
     @required this.notice,
-    @required this.attachmentNumber,
+    @required this.attachment,
   });
 }
