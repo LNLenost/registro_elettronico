@@ -36,8 +36,11 @@ class LocalNotification {
     );
   }
 
-  Future showNotificationWithoutSound(String title, String message,
-      {String payload}) async {
+  Future showNotificationWithoutSound(
+    String title,
+    String message, {
+    String payload,
+  }) async {
     var androidPlatformChannelSpecifics = new AndroidNotificationDetails(
         CHANNEL_ID, CHANNEL_NAME, CHANNEL_DESCRIPTION,
         playSound: false, importance: Importance.Max, priority: Priority.High);
