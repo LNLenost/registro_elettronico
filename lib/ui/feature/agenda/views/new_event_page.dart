@@ -7,7 +7,6 @@ import 'package:registro_elettronico/component/notifications/local_notification.
 import 'package:registro_elettronico/data/db/moor_database.dart';
 import 'package:registro_elettronico/domain/entity/event_type.dart';
 import 'package:registro_elettronico/domain/repository/agenda_repository.dart';
-import 'package:registro_elettronico/ui/bloc/agenda/bloc.dart' as bloc;
 import 'package:registro_elettronico/ui/feature/agenda/components/select_date_dialog.dart';
 import 'package:registro_elettronico/ui/feature/agenda/components/select_notifications_time_alert.dart';
 import 'package:registro_elettronico/ui/feature/agenda/components/select_subject_dialog.dart';
@@ -18,10 +17,12 @@ import 'package:registro_elettronico/utils/string_utils.dart';
 
 class NewEventPage extends StatefulWidget {
   final EventType eventType;
+  final DateTime initialDate;
 
   NewEventPage({
     Key key,
     this.eventType,
+    this.initialDate,
   }) : super(key: key);
 
   @override
@@ -32,8 +33,8 @@ class _NewEventPageState extends State<NewEventPage> {
   TextEditingController _titleController = TextEditingController();
   TextEditingController _descriptionController = TextEditingController();
 
-  Color _labelColor;
-  DateTime _selectedDate = DateTime.now();
+  Color _labelColor = null;
+  DateTime _selectedDate;
   // Duration _repeat = Duration(milliseconds: 0);
 
   Subject _selectedSubject;
@@ -45,6 +46,7 @@ class _NewEventPageState extends State<NewEventPage> {
 
   @override
   void initState() {
+    _selectedDate = widget.initialDate;
     if (widget.eventType == EventType.test) {
       _labelColor = Colors.orange;
     } else if (widget.eventType == EventType.assigment) {
@@ -86,10 +88,26 @@ class _NewEventPageState extends State<NewEventPage> {
   }
 
   void _insertEventInDb() async {
-    if (_selectedSubject != null) {
-      FLog.info(text: 'Added event');
-      await RepositoryProvider.of<AgendaRepository>(context).insertLocalEvent(
-        AgendaEvent(
+    AgendaEvent event;
+    if (widget.eventType == EventType.memo) {
+      event = AgendaEvent(
+        subjectId: -1,
+        isLocal: true,
+        isFullDay: false,
+        evtCode: "",
+        begin: _selectedDate,
+        end: _selectedDate,
+        subjectDesc: '',
+        authorName: "",
+        classDesc: "",
+        evtId: DateTime.now().millisecondsSinceEpoch,
+        notes: _descriptionController.text,
+        labelColor: _labelColor.value.toString(),
+        title: _titleController.text,
+      );
+    } else {
+      if (_selectedSubject != null) {
+        event = AgendaEvent(
           subjectId: _selectedSubject.id,
           isLocal: true,
           isFullDay: false,
@@ -99,31 +117,35 @@ class _NewEventPageState extends State<NewEventPage> {
           subjectDesc: _selectedSubject.name,
           authorName: "",
           classDesc: "",
-          evtId: _selectedDate.millisecondsSinceEpoch,
+          evtId: DateTime.now().millisecondsSinceEpoch,
           notes: _descriptionController.text,
           labelColor: _labelColor.value.toString(),
           title: _titleController.text,
-        ),
-      );
-
-      final LocalNotification localNotification =
-          LocalNotification(onSelectNotification);
-
-      localNotification.scheduleNotification(
-        title: 'New event',
-        message: _titleController.text,
-        scheduledTime: _selectedDate,
-        eventId: GlobalUtils.getRandomNumber(),
-      );
-
-      BlocProvider.of<bloc.AgendaBloc>(context).add(bloc.GetAllAgenda());
-
-      Navigator.pop(context);
-    } else {
-      setState(() {
-        _missingSubject = true;
-      });
+        );
+      } else {
+        setState(() {
+          _missingSubject = true;
+        });
+        return;
+      }
     }
+
+    FLog.info(text: 'Added event');
+
+    await RepositoryProvider.of<AgendaRepository>(context)
+        .insertLocalEvent(event);
+
+    final LocalNotification localNotification =
+        LocalNotification(onSelectNotification);
+
+    localNotification.scheduleNotification(
+      title: 'New event',
+      message: _titleController.text,
+      scheduledTime: _selectedDate,
+      eventId: GlobalUtils.getRandomNumber(),
+    );
+
+    Navigator.pop(context, _selectedDate);
   }
 
   Card _buildDescriptionCard() {
