@@ -3,7 +3,7 @@
     android:initialKeyguardLayout="@layout/timetable_widget"
     android:initialLayout="@layout/timetable_widget"
     android:minWidth="200dp"
-    android:minHeight="40dp"
+    android:minHeight="80dp"
     android:previewImage="@drawable/widget_timetable"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="86400000"
