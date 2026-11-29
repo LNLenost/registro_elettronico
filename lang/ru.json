@@ -234,6 +234,8 @@
   "substitutions_title": "Замены",
   "substitutions_description": "Просматривайте замены преподавателей по коду школы.",
   "substitutions_school_code": "Код школы",
+  "substitutions_room_user": "Пользователь учительской",
+  "substitutions_room_password": "Пароль учительской",
   "substitutions_school_code_hint": "Введите код школы MyProf",
   "substitutions_open": "Открыть замены",
   "substitutions_empty_code": "Введите код школы",
