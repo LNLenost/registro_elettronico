@@ -235,6 +235,8 @@
   "substitutions_title": "Substitutions",
   "substitutions_description": "Enter the code provided by your school to access Teacher Substitutions or MyProf.",
   "substitutions_school_code": "School code",
+  "substitutions_room_user": "Teacher room user",
+  "substitutions_room_password": "Teacher room password",
   "substitutions_open_button": "Open substitutions",
   "substitutions_empty_code": "Enter the school code",
   "substitutions_expired_code": "The school code has expired on the MyProf portal",

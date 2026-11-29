@@ -234,6 +234,8 @@
   "substitutions_title": "Sostituzioni",
   "substitutions_description": "Inserisci il codice fornito dalla tua scuola per accedere a Sostituzioni Docenti o MyProf.",
   "substitutions_school_code": "Codice scuola",
+  "substitutions_room_user": "Utente sala docenti",
+  "substitutions_room_password": "Password sala docenti",
   "substitutions_open_button": "Apri sostituzioni",
   "substitutions_empty_code": "Inserisci il codice scuola",
   "substitutions_expired_code": "Il codice scuola è scaduto sul portale MyProf",
