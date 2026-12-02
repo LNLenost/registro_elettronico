@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:registro_elettronico/core/infrastructure/localizations/app_localizations.dart';
+import 'package:registro_elettronico/feature/substitutions/data/sostituzioni_docenti_api.dart';
 import 'package:registro_elettronico/feature/substitutions/substitutions_results_page.dart';
 
 /// Native, read-only MyProf substitutions entry point.
@@ -15,7 +16,11 @@ class SubstitutionsPage extends StatefulWidget {
 
 class _SubstitutionsPageState extends State<SubstitutionsPage> {
   static const _schoolCodeKey = 'substitutions_school_code';
+  static const _userKey = 'substitutions_room_user';
+  static const _passwordKey = 'substitutions_room_password';
   final _controller = TextEditingController();
+  final _userController = TextEditingController(text: defaultRoomUser);
+  final _passwordController = TextEditingController(text: defaultRoomPassword);
   bool _loading = true;
 
   @override
@@ -27,6 +32,9 @@ class _SubstitutionsPageState extends State<SubstitutionsPage> {
   Future<void> _loadCode() async {
     final prefs = await SharedPreferences.getInstance();
     _controller.text = prefs.getString(_schoolCodeKey) ?? '';
+    _userController.text = prefs.getString(_userKey) ?? defaultRoomUser;
+    _passwordController.text =
+        prefs.getString(_passwordKey) ?? defaultRoomPassword;
     if (mounted) setState(() => _loading = false);
   }
 
@@ -43,8 +51,14 @@ class _SubstitutionsPageState extends State<SubstitutionsPage> {
     }
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_schoolCodeKey, code);
+    await prefs.setString(_userKey, _userController.text.trim());
+    await prefs.setString(_passwordKey, _passwordController.text);
     await Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => SubstitutionsResultsPage(schoolCode: code),
+      builder: (_) => SubstitutionsResultsPage(
+        schoolCode: code,
+        user: _userController.text.trim(),
+        password: _passwordController.text,
+      ),
     ));
   }
 
@@ -75,6 +89,27 @@ class _SubstitutionsPageState extends State<SubstitutionsPage> {
             ),
           ),
           const SizedBox(height: 12),
+          TextField(
+            controller: _userController,
+            autocorrect: false,
+            decoration: InputDecoration(
+              labelText: AppLocalizations.of(context)!
+                  .translate('substitutions_room_user'),
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _passwordController,
+            autocorrect: false,
+            obscureText: true,
+            decoration: InputDecoration(
+              labelText: AppLocalizations.of(context)!
+                  .translate('substitutions_room_password'),
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
           ElevatedButton.icon(
             onPressed: _saveAndOpen,
             icon: const Icon(Icons.open_in_browser),
@@ -89,6 +124,8 @@ class _SubstitutionsPageState extends State<SubstitutionsPage> {
   @override
   void dispose() {
     _controller.dispose();
+    _userController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 }
