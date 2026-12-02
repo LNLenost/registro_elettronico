@@ -5,10 +5,14 @@ import 'package:registro_elettronico/feature/substitutions/data/sostituzioni_doc
 /// Native, read-only substitutions view backed by the teacher room.
 class SubstitutionsResultsPage extends StatefulWidget {
   final String schoolCode;
+  final String user;
+  final String password;
 
   const SubstitutionsResultsPage({
     Key? key,
     required this.schoolCode,
+    this.user = defaultRoomUser,
+    this.password = defaultRoomPassword,
   }) : super(key: key);
 
   @override
@@ -21,6 +25,7 @@ class _SubstitutionsResultsPageState extends State<SubstitutionsResultsPage> {
   List<Map<String, String>> _substitutions = const [];
   bool _loading = true;
   String? _errorKey;
+  String? _errorMessage;
 
   @override
   void initState() {
@@ -32,10 +37,19 @@ class _SubstitutionsResultsPageState extends State<SubstitutionsResultsPage> {
     setState(() {
       _loading = true;
       _errorKey = null;
+      _errorMessage = null;
     });
     try {
-      final substitutions = await _api.fetchToday(widget.schoolCode);
+      final substitutions = await _api.fetchToday(
+        widget.schoolCode,
+        user: widget.user,
+        password: widget.password,
+      );
       if (mounted) setState(() => _substitutions = substitutions);
+    } on SubstitutionsLoginException catch (error) {
+      // Il portale spiega da sé cosa non va (password o codice scuola): meglio
+      // mostrare il suo messaggio che una stringa generica.
+      if (mounted) setState(() => _errorMessage = error.message);
     } catch (_) {
       if (mounted) setState(() => _errorKey = 'substitutions_unreachable');
     } finally {
@@ -59,7 +73,13 @@ class _SubstitutionsResultsPageState extends State<SubstitutionsResultsPage> {
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : _errorKey != null
+          : _errorMessage != null
+              ? _Message(
+                  text: _errorMessage!,
+                  action: _loadSubstitutions,
+                  actionLabel: trans.translate('substitutions_retry')!,
+                )
+              : _errorKey != null
               ? _Message(
                   text: trans.translate(_errorKey!)!,
                   action: _loadSubstitutions,
