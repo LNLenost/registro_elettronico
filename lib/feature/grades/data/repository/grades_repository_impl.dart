@@ -26,6 +26,7 @@ import 'package:registro_elettronico/feature/subjects/domain/model/subject_domai
 import 'package:registro_elettronico/utils/constants/preferences_constants.dart';
 import 'package:registro_elettronico/utils/constants/registro_constants.dart';
 import 'package:registro_elettronico/utils/date_utils.dart';
+import 'package:registro_elettronico/utils/bug_report.dart';
 import 'package:registro_elettronico/utils/global_utils.dart';
 import 'package:rxdart/rxdart.dart' hide Subject;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -275,6 +276,9 @@ class GradesRepositoryImpl extends GradesRepository {
         // da un anno all'altro) non finiva in nessuna sezione: i voti sparivano.
         normalizePeriodPositions(
             grades, domainPeriods.map((p) => p.position).whereType<int>());
+
+        ReportManager.extraDiagnostics =
+            describeGrades(grades, domainPeriods.map((p) => p.position));
 
         List<PeriodWithGradesDomainModel> gradesPeriods = [];
         List<GradeDomainModel> gradesForThisPeriod;
@@ -570,6 +574,20 @@ class GradesRepositoryImpl extends GradesRepository {
   }
 
   // ponytail: statiche per poterle testare senza istanziare i datasource.
+  /// Riga di diagnostica per il bug report: quando i voti non si vedono,
+  /// questi numeri dicono se non sono arrivati, se il filtro li ha tolti o se
+  /// sono finiti in un periodo che la UI non mostra.
+  static String describeGrades(
+    List<GradeDomainModel> grades,
+    Iterable<int?> positions,
+  ) {
+    final visible = grades.where(isValidGrade).length;
+    final inGrades = grades.map((g) => g.periodPos).whereType<int>().toSet().toList()..sort();
+    final known = positions.whereType<int>().toSet().toList()..sort();
+    return 'voti: scaricati=${grades.length} validi=$visible '
+        'periodPos_nei_voti=$inGrades periodi=$known';
+  }
+
   /// Riporta i voti con un periodPos che non esiste in /periods nell'ultimo
   /// periodo noto: altrimenti non finiscono in nessuna sezione e la pagina
   /// resta vuota pur avendo i voti in mano.

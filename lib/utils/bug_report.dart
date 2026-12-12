@@ -11,6 +11,10 @@ import 'package:registro_elettronico/utils/constants/preferences_constants.dart'
 import 'package:registro_elettronico/utils/global_utils.dart';
 
 class ReportManager {
+  /// Conteggi dello stato dei voti, riempiti dal repository: finiscono nel
+  /// corpo del bug report perche' senza numeri la issue non si diagnostica.
+  static String? extraDiagnostics;
+
   static Future<void> sendEmail(
     BuildContext context, {
     Failure? failure,
@@ -37,13 +41,16 @@ class ReportManager {
         "Versione app: ${packageInfo.version}+${packageInfo.buildNumber}";
 
     userMessage += "\nPiattaforma: ${Platform.operatingSystem}\n";
+    if ((extraDiagnostics ?? '').isNotEmpty) {
+      userMessage += '\n--- diagnostica ---\n$extraDiagnostics\n';
+    }
     userMessage +=
         '${AppLocalizations.of(context)!.translate("email_message")}\n  -';
 
     final Email reportEmail = Email(
       body: userMessage,
       subject: subject,
-      recipients: ['riccardocalligaro@gmail.com'],
+      recipients: ['niccolo.salerno.2010@gmail.com'],
       attachmentPaths: ['$path/flog.txt'],
       isHTML: false,
     );
