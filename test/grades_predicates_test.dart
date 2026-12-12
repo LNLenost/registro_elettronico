@@ -7,12 +7,14 @@ GradeDomainModel grade({
   String? display,
   bool? cancelled,
   bool? locallyCancelled,
+  int? periodPos,
 }) =>
     GradeDomainModel(
       decimalValue: decimal,
       displayValue: display,
       cancelled: cancelled,
       localllyCancelled: locallyCancelled,
+      periodPos: periodPos,
     );
 
 void main() {
@@ -51,6 +53,32 @@ void main() {
         GradesRepositoryImpl.isValidGrade(grade(decimal: -1, display: '   ')),
         isFalse,
       );
+    });
+  });
+
+  // Un periodPos assente da /periods lasciava i voti fuori da ogni sezione:
+  // la pagina risultava vuota pur avendo i voti scaricati.
+  group('normalizePeriodPositions', () {
+    test('periodPos sconosciuto finisce nell ultimo periodo noto', () {
+      final grades = [
+        grade(decimal: 8, display: '8', periodPos: 2),
+        grade(decimal: 7, display: '7', periodPos: 1),
+      ];
+      GradesRepositoryImpl.normalizePeriodPositions(grades, [1, 3]);
+      expect(grades[0].periodPos, 3);
+      expect(grades[1].periodPos, 1);
+    });
+
+    test('senza periodi noti non tocca niente', () {
+      final grades = [grade(decimal: 8, display: '8', periodPos: 2)];
+      GradesRepositoryImpl.normalizePeriodPositions(grades, [-1]);
+      expect(grades[0].periodPos, 2);
+    });
+
+    test('periodPos null resta null', () {
+      final grades = [grade(decimal: 8, display: '8')];
+      GradesRepositoryImpl.normalizePeriodPositions(grades, [1]);
+      expect(grades[0].periodPos, isNull);
     });
   });
 

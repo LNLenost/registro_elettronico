@@ -271,6 +271,11 @@ class GradesRepositoryImpl extends GradesRepository {
           }
         }
 
+        // Un periodPos che non compare in /periods (Spaggiari cambia le posizioni
+        // da un anno all'altro) non finiva in nessuna sezione: i voti sparivano.
+        normalizePeriodPositions(
+            grades, domainPeriods.map((p) => p.position).whereType<int>());
+
         List<PeriodWithGradesDomainModel> gradesPeriods = [];
         List<GradeDomainModel> gradesForThisPeriod;
         List<GradeDomainModel> filteredGradesForThisPeriod;
@@ -565,6 +570,24 @@ class GradesRepositoryImpl extends GradesRepository {
   }
 
   // ponytail: statiche per poterle testare senza istanziare i datasource.
+  /// Riporta i voti con un periodPos che non esiste in /periods nell'ultimo
+  /// periodo noto: altrimenti non finiscono in nessuna sezione e la pagina
+  /// resta vuota pur avendo i voti in mano.
+  static void normalizePeriodPositions(
+    List<GradeDomainModel> grades,
+    Iterable<int> knownPositions,
+  ) {
+    final known = knownPositions.where((p) => p != -1).toSet();
+    if (known.isEmpty) return;
+    final last = known.reduce((a, b) => a > b ? a : b);
+    for (final grade in grades) {
+      final pos = grade.periodPos;
+      if (pos != null && !known.contains(pos)) {
+        grade.periodPos = last;
+      }
+    }
+  }
+
   static double averageForPeriod(List<GradeDomainModel> grades) {
     final values = grades
         .where((g) =>
