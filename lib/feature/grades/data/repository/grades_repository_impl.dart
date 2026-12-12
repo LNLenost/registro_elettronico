@@ -284,12 +284,12 @@ class GradesRepositoryImpl extends GradesRepository {
           }
 
           filteredGradesForThisPeriod =
-              gradesForThisPeriod.where((g) => _isValidGrade(g)).toList();
+              gradesForThisPeriod.where((g) => isValidGrade(g)).toList();
 
           filteredGradesForThisPeriod
               .sort((b, a) => a.eventDate!.compareTo(b.eventDate!));
 
-          final average = _getAverageForPeriod(grades: gradesForThisPeriod);
+          final average = averageForPeriod(gradesForThisPeriod);
 
           final Map<int?, GradeDomainModel?> gradesMap = Map.fromIterable(
             gradesForThisPeriod,
@@ -382,7 +382,7 @@ class GradesRepositoryImpl extends GradesRepository {
 
     // good old for, rare these days
     for (int i = 0; i < grades.length; i++) {
-      if (_isValidGrade(grades[i])) {
+      if (isValidGrade(grades[i])) {
         sum += grades[i].decimalValue!;
         count++;
         average = sum / count;
@@ -404,7 +404,7 @@ class GradesRepositoryImpl extends GradesRepository {
 
     // if we don't want to see the average we want to see the single grades during that time
     for (int i = 0; i < grades.length; i++) {
-      if (_isValidGrade(grades[i])) {
+      if (isValidGrade(grades[i])) {
         spots.add(FlSpot(i.toDouble(), grades[i].decimalValue!));
       }
     }
@@ -460,7 +460,7 @@ class GradesRepositoryImpl extends GradesRepository {
         countAnnotaions++;
       }
 
-      if (_isValidGrade(grade)) {
+      if (isValidGrade(grade)) {
         sum += grade.decimalValue!;
         count++;
       }
@@ -564,28 +564,29 @@ class GradesRepositoryImpl extends GradesRepository {
     }
   }
 
-  double _getAverageForPeriod({
-    required List<GradeDomainModel> grades,
-  }) {
-    double sum = 0;
-    int count = 0;
-
-    grades.forEach((grade) {
-      if (grade.decimalValue != -1.00 ||
-          grade.cancelled == true ||
-          grade.localllyCancelled == true) {
-        sum += grade.decimalValue!;
-
-        count++;
-      }
-    });
-    return sum / count;
+  // ponytail: statiche per poterle testare senza istanziare i datasource.
+  static double averageForPeriod(List<GradeDomainModel> grades) {
+    final values = grades
+        .where((g) =>
+            (g.decimalValue ?? -1.00) != -1.00 &&
+            g.cancelled != true &&
+            g.localllyCancelled != true)
+        .map((g) => g.decimalValue!)
+        .toList();
+    if (values.isEmpty) return 0;
+    return values.reduce((a, b) => a + b) / values.length;
   }
 
-  bool _isValidGrade(GradeDomainModel grade) {
-    return (grade.decimalValue != -1.00 &&
-        grade.cancelled == false &&
-        grade.localllyCancelled == false);
+  /// Un voto si mostra se non è cancellato e ha qualcosa da mostrare: un valore
+  /// numerico oppure un displayValue. ClasseViva manda `decimalValue: null` per i
+  /// voti non numerici ("5½", "(8)", giudizi): il modello li mappa a -1 e il
+  /// vecchio filtro li nascondeva tutti, pur avendo il testo da mostrare.
+  static bool isValidGrade(GradeDomainModel grade) {
+    final hasDisplay = (grade.displayValue ?? '').trim().isNotEmpty;
+    final hasValue = grade.decimalValue != null && grade.decimalValue != -1.00;
+    return ((hasValue || hasDisplay) &&
+        grade.cancelled != true &&
+        grade.localllyCancelled != true);
   }
 
   @override
@@ -689,7 +690,7 @@ class GradesRepositoryImpl extends GradesRepository {
 
     grades.forEach((grade) {
       final decimalValue = grade.decimalValue;
-      if (_isValidGrade(grade)) {
+      if (isValidGrade(grade)) {
         // always check the average for all grades
         sumAverage += decimalValue!;
         countAverage++;
