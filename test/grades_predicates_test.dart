@@ -82,6 +82,20 @@ void main() {
     });
   });
 
+  group('describeGrades', () {
+    test('conta scaricati, validi e posizioni', () {
+      final line = GradesRepositoryImpl.describeGrades([
+        grade(decimal: 8, display: '8', periodPos: 1),
+        grade(decimal: -1, display: '5½', periodPos: 1),
+        grade(decimal: 7, display: '7', periodPos: 7),
+      ], [1, 3, null]);
+      expect(line, contains('scaricati=3'));
+      expect(line, contains('validi=3'));
+      expect(line, contains('periodPos_nei_voti=[1, 7]'));
+      expect(line, contains('periodi=[1, 3]'));
+    });
+  });
+
   group('averageForPeriod', () {
     test('ignora i voti senza valore numerico', () {
       final average = GradesRepositoryImpl.averageForPeriod([
