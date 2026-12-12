@@ -19,12 +19,20 @@ class ReportManager {
     BuildContext context, {
     Failure? failure,
   }) async {
-    await FLog.exportLogs();
-    final path = (await _localPath)! + "/" + PrefsConstants.DIRECTORY_NAME;
-    final logFile = File('$path/flog.txt');
-    if (await logFile.exists()) {
-      final logs = await logFile.readAsString();
-      await logFile.writeAsString(_redactLogs(logs));
+    // Il report deve partire anche se i log non esistono: prima un errore qui
+    // lasciava il pulsante muto.
+    String? logPath;
+    try {
+      await FLog.exportLogs();
+      final basePath = await _localPath;
+      final logFile = File('$basePath/${PrefsConstants.DIRECTORY_NAME}/flog.txt');
+      if (await logFile.exists()) {
+        await logFile
+            .writeAsString(_redactLogs(await logFile.readAsString()));
+        logPath = logFile.path;
+      }
+    } catch (_) {
+      logPath = null;
     }
 
     final random = GlobalUtils.getRandomNumber();
@@ -51,7 +59,7 @@ class ReportManager {
       body: userMessage,
       subject: subject,
       recipients: ['LNLenost@users.noreply.github.com'],
-      attachmentPaths: ['$path/flog.txt'],
+      attachmentPaths: logPath == null ? [] : [logPath],
       isHTML: false,
     );
     await FlutterEmailSender.send(reportEmail);
