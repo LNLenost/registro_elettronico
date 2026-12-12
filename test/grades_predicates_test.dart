@@ -82,6 +82,16 @@ void main() {
     });
   });
 
+  // I voti con solo displayValue hanno decimalValue -1.0: se entrano in medie o
+  // grafici abbassano tutto (segnalato: medie 4.67 e 4.5 inesistenti).
+  group('hasNumericValue', () {
+    test('vero solo per un valore numerico', () {
+      expect(GradesRepositoryImpl.hasNumericValue(grade(decimal: 7, display: '7')), isTrue);
+      expect(GradesRepositoryImpl.hasNumericValue(grade(decimal: -1, display: '5½')), isFalse);
+      expect(GradesRepositoryImpl.hasNumericValue(grade(display: '(8)')), isFalse);
+    });
+  });
+
   group('describeGrades', () {
     test('conta scaricati, validi e posizioni', () {
       final line = GradesRepositoryImpl.describeGrades([

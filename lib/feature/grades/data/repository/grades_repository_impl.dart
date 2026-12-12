@@ -391,7 +391,7 @@ class GradesRepositoryImpl extends GradesRepository {
 
     // good old for, rare these days
     for (int i = 0; i < grades.length; i++) {
-      if (isValidGrade(grades[i])) {
+      if (isValidGrade(grades[i]) && hasNumericValue(grades[i])) {
         sum += grades[i].decimalValue!;
         count++;
         average = sum / count;
@@ -413,7 +413,7 @@ class GradesRepositoryImpl extends GradesRepository {
 
     // if we don't want to see the average we want to see the single grades during that time
     for (int i = 0; i < grades.length; i++) {
-      if (isValidGrade(grades[i])) {
+      if (isValidGrade(grades[i]) && hasNumericValue(grades[i])) {
         spots.add(FlSpot(i.toDouble(), grades[i].decimalValue!));
       }
     }
@@ -469,7 +469,7 @@ class GradesRepositoryImpl extends GradesRepository {
         countAnnotaions++;
       }
 
-      if (isValidGrade(grade)) {
+      if (isValidGrade(grade) && hasNumericValue(grade)) {
         sum += grade.decimalValue!;
         count++;
       }
@@ -493,7 +493,10 @@ class GradesRepositoryImpl extends GradesRepository {
     if (average.isNaN) {
       return GradeNeededDomainModel(message: GradeNeededMessage.dont_worry);
     }
-    if (obj! > 10 || average > 10) {
+    if (obj == null) {
+      return GradeNeededDomainModel(message: GradeNeededMessage.dont_worry);
+    }
+    if (obj > 10 || average > 10) {
       return GradeNeededDomainModel(
         message: GradeNeededMessage.calculation_error,
       );
@@ -622,6 +625,11 @@ class GradesRepositoryImpl extends GradesRepository {
   /// numerico oppure un displayValue. ClasseViva manda `decimalValue: null` per i
   /// voti non numerici ("5½", "(8)", giudizi): il modello li mappa a -1 e il
   /// vecchio filtro li nascondeva tutti, pur avendo il testo da mostrare.
+  /// Un voto entra in medie e grafici solo se ha un valore numerico: quelli con
+  /// il solo displayValue ("5½", "(8)") valgono -1.0 e falserebbero i conti.
+  static bool hasNumericValue(GradeDomainModel grade) =>
+      grade.decimalValue != null && grade.decimalValue != -1.00;
+
   static bool isValidGrade(GradeDomainModel grade) {
     final hasDisplay = (grade.displayValue ?? '').trim().isNotEmpty;
     final hasValue = grade.decimalValue != null && grade.decimalValue != -1.00;
