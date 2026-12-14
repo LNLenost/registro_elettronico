@@ -4,7 +4,6 @@ import 'package:registro_elettronico/core/presentation/custom/no_animation_route
 import 'package:registro_elettronico/feature/authentication/data/datasource/registry_provider_preferences.dart';
 import 'package:registro_elettronico/feature/authentication/domain/model/registry_provider.dart';
 import 'package:registro_elettronico/feature/authentication/domain/repository/authentication_repository.dart';
-import 'package:registro_elettronico/feature/authentication/presentation/login_page.dart';
 import 'package:registro_elettronico/feature/authentication/presentation/registry_provider_page.dart';
 import 'package:registro_elettronico/feature/docente/data/docente_session_store.dart';
 import 'package:registro_elettronico/feature/docente/presentation/docente_navigator_page.dart';
@@ -28,38 +27,42 @@ class _SplashScreenState extends State<SplashScreen> {
 
   void _checkAuthentication() async {
     final AuthenticationRepository authenticationRepository = sl();
-    final authenticated = await authenticationRepository.isLoggedIn();
     final providerPreferences = RegistryProviderPreferences(sl());
-    var provider = providerPreferences.read();
+    final provider = providerPreferences.read();
 
-    // Existing installs predate provider selection and are ClasseViva accounts.
-    if (authenticated && provider == null) {
-      provider = RegistryProvider.classeViva;
-      await providerPreferences.write(provider);
-    }
-
-    if (provider == null) {
-      await Navigator.of(context).pushReplacement(NoAnimationMaterialPageRoute(
-        builder: (context) => const RegistryProviderPage(),
-      ));
-    } else if (provider == RegistryProvider.classeVivaDocente) {
+    // Il registro docente ha una sessione propria (SPID/CIE), indipendente dal
+    // login ClasseViva studente.
+    if (provider == RegistryProvider.classeVivaDocente) {
       final hasSession = await DocenteSessionStore(sl()).read() != null;
       await Navigator.of(context).pushReplacement(NoAnimationMaterialPageRoute(
         builder: (context) => hasSession
             ? const DocenteNavigatorPage()
             : const DocenteLoginPage(),
       ));
-    } else if (authenticated) {
-      await Navigator.of(context).pushReplacement(NoAnimationMaterialPageRoute(
-        builder: (context) => NavigatorPage(
-          fromLogin: true,
-        ),
-      ));
-    } else {
-      await Navigator.of(context).pushReplacement(NoAnimationMaterialPageRoute(
-        builder: (context) => LoginPage(provider: provider!),
-      ));
+      return;
     }
+
+    final authenticated = await authenticationRepository.isLoggedIn();
+
+    // Finché non c'è stato un login riuscito, ogni riapertura chiede quale
+    // registro usare.
+    if (!authenticated) {
+      await Navigator.of(context).pushReplacement(NoAnimationMaterialPageRoute(
+        builder: (context) => const RegistryProviderPage(),
+      ));
+      return;
+    }
+
+    // Existing installs predate provider selection and are ClasseViva accounts.
+    if (provider == null) {
+      await providerPreferences.write(RegistryProvider.classeViva);
+    }
+
+    await Navigator.of(context).pushReplacement(NoAnimationMaterialPageRoute(
+      builder: (context) => NavigatorPage(
+        fromLogin: true,
+      ),
+    ));
   }
 
   @override

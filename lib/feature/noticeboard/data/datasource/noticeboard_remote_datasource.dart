@@ -5,6 +5,15 @@ import 'package:registro_elettronico/feature/noticeboard/domain/model/notice_dom
 import 'package:registro_elettronico/core/data/remote/web/web_spaggiari_client.dart';
 import 'package:registro_elettronico/feature/authentication/domain/repository/authentication_repository.dart';
 
+/// Path ClasseViva per scaricare l'allegato di una circolare.
+/// L'ultimo segmento è il numero reale dell'allegato (1, 2, …), mai una costante:
+/// la costante `101` vale solo per la lettura (read), non per il download.
+String noticeAttachmentPath(
+  NoticeDomainModel notice,
+  AttachmentDomainModel attachment,
+) =>
+    '/students/{studentId}/noticeboard/attach/${notice.code}/${notice.id}/${attachment.attachNumber}';
+
 class NoticeboardRemoteDatasource {
   final Dio dio;
   final WebSpaggiariClient webSpaggiariClient;
@@ -95,7 +104,7 @@ class NoticeboardRemoteDatasource {
       );
     }
     return dio.download(
-      '/students/{studentId}/noticeboard/attach/${notice.code}/${notice.id}/101',
+      noticeAttachmentPath(notice, attachment),
       savePath,
       onReceiveProgress: onProgress,
     );
