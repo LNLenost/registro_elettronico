@@ -29,4 +29,16 @@ void main() {
 
     expect(entry.hasValidTimeRange, isFalse);
   });
+
+  test('accepts an early-morning range (end before 08:00)', () {
+    final entry = TimetableEntryDomainModel.manual(
+      id: null,
+      dayOfWeek: 0,
+      subjectName: 'Italiano',
+      startMinutes: 7 * 60 + 10, // 07:10
+      endMinutes: 7 * 60 + 55, // 07:55
+    );
+
+    expect(entry.hasValidTimeRange, isTrue);
+  });
 }
