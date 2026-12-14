@@ -6,7 +6,7 @@ import 'package:registro_elettronico/core/presentation/widgets/about_app_dialog.
 import 'package:registro_elettronico/feature/settings/widgets/about/about_developers_page.dart';
 import 'package:registro_elettronico/feature/settings/widgets/account/account_settings.dart';
 import 'package:registro_elettronico/utils/constants/registro_constants.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:registro_elettronico/utils/url_utils.dart';
 
 class HelpPage extends StatelessWidget {
   final bool fromSettings;
@@ -130,12 +130,8 @@ class HelpPage extends StatelessWidget {
                     .translate('report_bug_title')!),
                 subtitle: Text(AppLocalizations.of(context)!
                     .translate('report_bug_message')!),
-                onTap: () async {
-                  final url = RegistroConstants.GITHUB_ISSUES;
-                  if (await canLaunch(url)) {
-                    await launch(url);
-                  }
-                },
+                onTap: () =>
+                    openExternalUrl(context, RegistroConstants.GITHUB_ISSUES),
               ),
             if (!fromSettings)
               ListTile(

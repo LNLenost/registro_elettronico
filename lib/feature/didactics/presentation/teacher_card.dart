@@ -13,7 +13,7 @@ import 'package:registro_elettronico/feature/didactics/presentation/didactics_pa
 import 'package:registro_elettronico/feature/didactics/presentation/text_view_page.dart';
 import 'package:registro_elettronico/utils/date_utils.dart';
 import 'package:registro_elettronico/utils/global_utils.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:registro_elettronico/utils/url_utils.dart';
 
 class TeacherCard extends StatelessWidget {
   final DidacticsTeacherDomainModel teacher;
@@ -219,11 +219,7 @@ class _DownloadAttachmentSnackbar extends StatelessWidget {
           OpenFile.open(state.didacticsFile!.file!.path);
         } else if (state is DidacticsAttachmentURLDownloadSuccess) {
           final url = state.urlContentRemoteModel.item!.link!;
-          if (await canLaunch(url)) {
-            await launch(url);
-          } else {
-            throw 'Could not launch $url';
-          }
+          await openExternalUrl(context, url);
         } else if (state is DidacticsAttachmentTextDownloadSuccess) {
           await Navigator.of(context).push(MaterialPageRoute(
             builder: (context) => TextViewPage(

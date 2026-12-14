@@ -17,7 +17,7 @@ import 'package:registro_elettronico/feature/settings/widgets/general/general_se
 import 'package:registro_elettronico/feature/settings/widgets/header_text.dart';
 import 'package:registro_elettronico/feature/settings/widgets/notification_settings_page.dart';
 import 'package:registro_elettronico/utils/constants/registro_constants.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:registro_elettronico/utils/url_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -153,12 +153,7 @@ class _SettingsPageState extends State<SettingsPage> {
               AppLocalizations.of(context)!.translate('report_bug_title')!),
           subtitle: Text(
               AppLocalizations.of(context)!.translate('report_bug_message')!),
-          onTap: () async {
-            final url = RegistroConstants.GITHUB_ISSUES;
-            if (await canLaunch(url)) {
-              await launch(url);
-            }
-          },
+          onTap: () => openExternalUrl(context, RegistroConstants.GITHUB_ISSUES),
         ),
         // DonateTile(),
         ListTile(

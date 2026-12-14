@@ -1,7 +1,6 @@
-import 'package:fimber/fimber.dart';
 import 'package:flutter/material.dart';
 import 'package:registro_elettronico/core/infrastructure/localizations/app_localizations.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:registro_elettronico/utils/url_utils.dart';
 
 import '../header_text.dart';
 
@@ -37,14 +36,8 @@ class AboutDevelopersPage extends StatelessWidget {
               subtitle: Text(trans.translate('fork_maintainer')!),
               trailing: IconButton(
                 icon: Icon(Icons.send),
-                onPressed: () async {
-                  const url = 'mailto:LNLenost@users.noreply.github.com';
-                  if (await canLaunch(url)) {
-                    await launch(url);
-                  } else {
-                    throw 'Could not launch $url';
-                  }
-                },
+                onPressed: () => openExternalUrl(
+                    context, 'mailto:LNLenost@users.noreply.github.com'),
               ),
             ),
             ListTile(
@@ -61,15 +54,8 @@ class AboutDevelopersPage extends StatelessWidget {
                   Text(trans.translate('riccardo_calligaro_description')!),
               trailing: IconButton(
                 icon: Icon(Icons.send),
-                onPressed: () async {
-                  var url = 'mailto:riccardocalligaro@gmail.com';
-                  if (await canLaunch(url)) {
-                    await launch(url);
-                  } else {
-                    Fimber.i('Could not launch $url');
-                    throw 'Could not launch $url';
-                  }
-                },
+                onPressed: () => openExternalUrl(
+                    context, 'mailto:riccardocalligaro@gmail.com'),
               ),
             ),
             ListTile(
@@ -86,14 +72,8 @@ class AboutDevelopersPage extends StatelessWidget {
                   Text(AppLocalizations.of(context)!.translate('design')!),
               trailing: IconButton(
                 icon: Icon(Icons.send),
-                onPressed: () async {
-                  var url = 'mailto:filippoveggo@gmail.com';
-                  if (await canLaunch(url)) {
-                    await launch(url);
-                  } else {
-                    throw 'Could not launch $url';
-                  }
-                },
+                onPressed: () => openExternalUrl(
+                    context, 'mailto:filippoveggo@gmail.com'),
               ),
             ),
             Padding(
@@ -103,8 +83,10 @@ class AboutDevelopersPage extends StatelessWidget {
               ),
             ),
             ListTile(
-              title: Text('@R1CCARD0'),
+              title: Text('@lnlenost'),
               subtitle: Text('Scrivimi velocemente via chat'),
+              onTap: () =>
+                  openExternalUrl(context, 'https://t.me/lnlenost'),
             ),
             Padding(
               padding: const EdgeInsets.only(left: 16.0, top: 8.0),

@@ -14,7 +14,7 @@ import 'package:registro_elettronico/feature/debug/presentation/debug_page.dart'
 import 'package:registro_elettronico/feature/navigator/navigator_page.dart';
 import 'package:registro_elettronico/utils/constants/registro_constants.dart';
 import 'package:registro_elettronico/utils/date_utils.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:registro_elettronico/utils/url_utils.dart';
 
 class LoginPage extends StatefulWidget {
   final bool fromChangeAccount;
@@ -249,14 +249,8 @@ class _LoginPageState extends State<LoginPage> {
                 style: TextStyle(color: Colors.grey),
               ),
               GestureDetector(
-                onTap: () async {
-                  final url = RegistroConstants.WEBSITE;
-                  if (await canLaunch(url)) {
-                    await launch(url);
-                  } else {
-                    throw 'Could not launch $url';
-                  }
-                },
+                onTap: () =>
+                    openExternalUrl(context, RegistroConstants.WEBSITE),
                 child: Text(
                   'Open source.',
                   style: TextStyle(

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:package_info/package_info.dart';
 import 'package:registro_elettronico/core/infrastructure/localizations/app_localizations.dart';
 import 'package:registro_elettronico/utils/constants/registro_constants.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:registro_elettronico/utils/url_utils.dart';
 
 class AboutAppDialog extends StatelessWidget {
   final PackageInfo packageInfo;
@@ -19,14 +19,8 @@ class AboutAppDialog extends StatelessWidget {
       applicationVersion: packageInfo.version,
       children: <Widget>[
         GestureDetector(
-          onTap: () async {
-            final url = RegistroConstants.GITHUB_REPOSITORY;
-            if (await canLaunch(url)) {
-              await launch(url);
-            } else {
-              throw 'Could not launch $url';
-            }
-          },
+          onTap: () =>
+              openExternalUrl(context, RegistroConstants.GITHUB_REPOSITORY),
           child: Text(
             AppLocalizations.of(context)!.translate('about_github')!,
             style: TextStyle(
