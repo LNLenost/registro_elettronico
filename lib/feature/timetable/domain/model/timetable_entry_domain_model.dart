@@ -53,7 +53,10 @@ class TimetableEntryDomainModel {
 
   TimetableEntryLocalModel toLocalModel() => TimetableEntryLocalModel(
     id: id, start: start, end: end, dayOfWeek: dayOfWeek,
-    subject: subject, subjectName: subjectName,
+    // ponytail: la colonna subject e' NOT NULL nello schema, ma le voci manuali
+    // non hanno un subject id: senza questa sentinella ogni insert/update lancia
+    // "Missing values for subject" e il salvataggio fallisce sempre.
+    subject: subject ?? 0, subjectName: subjectName,
   );
 
   Map<String, dynamic> toMap() => {'id': id, 'start': start, 'end': end, 'dayOfWeek': dayOfWeek, 'subject': subject, 'subjectName': subjectName};

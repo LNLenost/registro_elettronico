@@ -41,4 +41,18 @@ void main() {
 
     expect(entry.hasValidTimeRange, isTrue);
   });
+
+  test('a manual entry maps to a non-null subject (NOT NULL column)', () {
+    final local = TimetableEntryDomainModel.manual(
+      id: null,
+      dayOfWeek: 0,
+      subjectName: 'Italiano',
+      startMinutes: 8 * 60,
+      endMinutes: 9 * 60,
+    ).toLocalModel();
+
+    // toColumns(true) omette le colonne nulle: se subject fosse null l'insert
+    // fallirebbe con "Missing values for subject" e il salvataggio non riuscirebbe.
+    expect(local.toColumns(true).containsKey('subject'), isTrue);
+  });
 }
