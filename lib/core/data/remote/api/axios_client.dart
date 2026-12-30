@@ -126,7 +126,7 @@ class AxiosLoginResponse {
   AxiosLoginResponse({
     required this.success,
     this.userSession,
-    this.students,
+    this.students = const <Map<String, dynamic>>[],
     this.errorCode,
     this.errorMessage,
     this.raw,
