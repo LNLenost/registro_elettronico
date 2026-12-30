@@ -56,9 +56,12 @@ class AxiosServiceName {
 /// RC4 (ARC4/ARCFOUR) stream cipher implemented in pure Dart.
 /// Both encryption and decryption use the same XOR keystream.
 class Rc4 {
-  Rc4(this.key) : _state = _initialize(utf8.encode(key));
+  Rc4(String key)
+      : key = utf8.encode(key),
+        _state = _initialize(utf8.encode(key));
 
   final List<int> key;
+  final List<int> _state;
   int _i = 0;
   int _j = 0;
 
