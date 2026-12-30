@@ -17,7 +17,7 @@ Ogni payload e risposta:
 1. JSON stringify
 2. RC4 con chiave `Cf4G8nepTqwyp2Y4suvQMdQJ` (chiave vecchia: `ppepsflssc05102017`)
 3. Base64
-4. URL-encode **singolo** (`quote(safe="")`; doppio encoding → errore "Parametri non corretti")
+4. URL-encode: **singolo** per tutti i servizi, **doppio solo per `Login2`** (verificato live: singolo su Login2 → "Parametri non corretti")
 
 Risposta: `"ciphertext"` tra virgolette, con `/` escaped come `\/`. Decodifica inversa: strip quotes → URL-decode (loop fino a stabilità) → Base64 decode → RC4 → JSON (latin1).
 
@@ -45,10 +45,12 @@ La risposta contiene `response.usersession` (GUID) necessario per tutte le altre
 {
   "sCodiceFiscale": "<scuola>",
   "sSessionGuid": "<usersession dal login>",
-  "sCommandJSON": "{\"sApplication\":\"FAM\",\"sService\":\"<service>\",\"data\":{...}}",
+  "sCommandJSON": {"sApplication": "FAM", "sService": "<service>", "data": {...}},
   "sVendorToken": "5ed95c58-fbc2-4db8-92cb-7e1e73ba2065"
 }
 ```
+
+`sCommandJSON` va inviato come **oggetto JSON annidato**, non come stringa.
 
 Servizi noti (`data` tipicamente `{"alunnoId": "<id>"}; per TIMELINE: {"dataGiorno": "gg/mm/aaaa"}`):
 

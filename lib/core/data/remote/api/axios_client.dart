@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 /// Configuration constants for the Axios Italia cloud API
 /// (registro elettronico Axios Cloud).
@@ -161,10 +162,27 @@ class AxiosClient {
 
   String? get session => _session;
 
-  Future<dynamic> _call(String service, Map<String, dynamic> payload) async {
-    final json = jsonEncode(payload);
-    final url =
-        '${AxiosApiConfig.endpoint}/$service?json=${_crypto.encrypt(json)}';
+  /// Builds the request URL for [service] (visible for tests: pins the
+  /// single/double URL-encode contract).
+  @visibleForTesting
+  String urlFor(
+    String service,
+    Map<String, dynamic> payload, {
+    int urlEncodeTimes = 1,
+  }) {
+    var encoded = _crypto.encrypt(jsonEncode(payload));
+    for (var i = 1; i < urlEncodeTimes; i++) {
+      encoded = Uri.encodeComponent(encoded);
+    }
+    return '${AxiosApiConfig.endpoint}/$service?json=$encoded';
+  }
+
+  Future<dynamic> _call(
+    String service,
+    Map<String, dynamic> payload, {
+    int urlEncodeTimes = 1,
+  }) async {
+    final url = urlFor(service, payload, urlEncodeTimes: urlEncodeTimes);
     final response = await _dio.get<String>(
       url,
       options: Options(headers: AxiosApiConfig.baseHeaders),
@@ -205,6 +223,9 @@ class AxiosClient {
         'sAppName': AxiosApiConfig.appNameAlu,
         'sVendorToken': AxiosApiConfig.vendorTokenAlu,
       },
+      // Login2 alone expects the payload double URL-encoded (verified live:
+      // single encoding returns "Parametri non corretti").
+      urlEncodeTimes: 2,
     );
     final response = res['response'];
     if (response is Map<String, dynamic>) {
@@ -243,11 +264,11 @@ class AxiosClient {
         'sCodiceFiscale': codiceFiscale,
         'sSessionGuid': session,
         'sVendorToken': AxiosApiConfig.vendorTokenAlu,
-        'sCommandJSON': jsonEncode(<String, dynamic>{
-          'sApplication': AxiosApiConfig.appNameAlu,
+        'sCommandJSON': <String, dynamic>{
+          'sApplication': 'FAM',
           'sService': service,
           'data': data,
-        }),
+        },
       },
     );
   }

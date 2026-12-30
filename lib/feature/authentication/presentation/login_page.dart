@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:registro_elettronico/core/data/remote/api/axios_client.dart';
 import 'package:registro_elettronico/core/infrastructure/app_injection.dart';
 import 'package:registro_elettronico/core/infrastructure/localizations/app_localizations.dart';
 import 'package:registro_elettronico/core/infrastructure/notification/fcm_service.dart';
@@ -33,6 +34,9 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+
+  /// Axios Italia only: codice fiscale della scuola.
+  final TextEditingController _schoolCodeController = TextEditingController();
 
   /// This becomes `true` when a login error is thrown
   bool _invalid = false;
@@ -152,13 +156,13 @@ class _LoginPageState extends State<LoginPage> {
             ),
             autofillHints: [AutofillHints.username],
           ),
-          if (widget.provider == RegistryProvider.didUp)
-            const Padding(
-              padding: EdgeInsets.only(top: 16),
+          if (widget.provider == RegistryProvider.axios)
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
               child: TextField(
-                enabled: false,
-                decoration: InputDecoration(
-                  hintText: 'Codice scuola didUP',
+                controller: _schoolCodeController,
+                decoration: const InputDecoration(
+                  hintText: 'Codice fiscale della scuola',
                 ),
               ),
             ),
@@ -192,7 +196,9 @@ class _LoginPageState extends State<LoginPage> {
               final username = _usernameController.text;
               final password = _passwordController.text;
 
-              if (widget.provider == RegistryProvider.didUp) {
+              if (widget.provider == RegistryProvider.axios) {
+                _axiosLogin(username, password);
+              } else if (widget.provider == RegistryProvider.didUp) {
                 showDialog<void>(
                   context: context,
                   builder: (_) => AlertDialog(
@@ -263,6 +269,67 @@ class _LoginPageState extends State<LoginPage> {
         ],
       ),
     );
+  }
+
+  /// Axios Italia login: protocollo verificato live (vedi AXIOS_API.md).
+  /// ponytail: il login verifica le credenziali contro il server reale;
+  /// la sincronizzazione dati Axios (voti, compiti, assenze) arriva in una
+  /// prossima build, quando sarà testabile con un account reale.
+  Future<void> _axiosLogin(String username, String password) async {
+    final school = _schoolCodeController.text.trim();
+    final missing = <String>[
+      if (school.isEmpty) 'codice fiscale della scuola',
+      if (username.isEmpty) 'nome utente',
+      if (password.isEmpty) 'password',
+    ];
+    if (missing.isNotEmpty) {
+      setState(() {
+        _invalid = true;
+        _erorrMessage = 'Inserisci: ${missing.join(', ')}';
+      });
+      return;
+    }
+    setState(() => _invalid = false);
+    try {
+      final client = AxiosClient();
+      final res = await client.login(
+        codiceFiscale: school,
+        username: username,
+        password: password,
+      );
+      if (!mounted) return;
+      if (res.success) {
+        client.logout(); // ponytail: sessione non ancora persistita
+        showDialog<void>(
+          context: context,
+          builder: (_) => AlertDialog(
+            title: const Text('Axios Italia'),
+            content: const Text(
+              'Credenziali Axios verificate. La sincronizzazione dei dati '
+              '(voti, compiti, assenze) arriverà in una prossima build.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('OK'),
+              ),
+            ],
+          ),
+        );
+      } else {
+        setState(() {
+          _invalid = true;
+          _erorrMessage =
+              res.errorMessage ?? 'Credenziali Axios non valide.';
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _invalid = true;
+        _erorrMessage = 'Errore di rete verso Axios: verifica la connessione.';
+      });
+    }
   }
 
   /// Builds the login with classeviva [title]

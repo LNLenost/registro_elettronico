@@ -48,5 +48,22 @@ void main() {
       expect(AxiosServiceName.timetable, 'GET_ORARIO_MASTER');
       expect(AxiosServiceName.absences, 'GET_ASSENZE_MASTER');
     });
+
+    test('login URL is double URL-encoded, other calls single (live contract)',
+        () {
+      final client = AxiosClient();
+      const payload = {'sUserName': '1234'};
+      final loginUrl = client.urlFor('Login2', payload, urlEncodeTimes: 2);
+      final dataUrl =
+          client.urlFor('RetrieveDataInformation', payload, urlEncodeTimes: 1);
+
+      // double encoding wraps the single-encoded payload again
+      final single = Uri.encodeComponent(Uri.parse(
+              client.urlFor('Login2', payload, urlEncodeTimes: 1))
+          .queryParameters['json']!);
+      expect(loginUrl.endsWith(single), isTrue);
+      expect(Uri.parse(dataUrl).queryParameters['json']!.contains('%25'),
+          isFalse);
+    });
   });
 }

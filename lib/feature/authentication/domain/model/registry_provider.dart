@@ -1,6 +1,7 @@
 enum RegistryProvider {
   classeViva,
   didUp,
+  axios,
   classeVivaDocente,
 }
 
@@ -11,6 +12,8 @@ extension RegistryProviderValue on RegistryProvider {
         return 'classeviva';
       case RegistryProvider.didUp:
         return 'didup';
+      case RegistryProvider.axios:
+        return 'axios';
       case RegistryProvider.classeVivaDocente:
         return 'classeviva_docente';
     }
@@ -22,6 +25,8 @@ extension RegistryProviderValue on RegistryProvider {
         return 'ClasseViva';
       case RegistryProvider.didUp:
         return 'didUP';
+      case RegistryProvider.axios:
+        return 'Axios Italia';
       case RegistryProvider.classeVivaDocente:
         return 'ClasseViva (SPID/CIE)';
     }
@@ -35,6 +40,8 @@ RegistryProvider? registryProviderFromStorage(String? value) {
       return RegistryProvider.classeViva;
     case 'didup':
       return RegistryProvider.didUp;
+    case 'axios':
+      return RegistryProvider.axios;
     case 'classeviva_docente':
       return RegistryProvider.classeVivaDocente;
     default:
