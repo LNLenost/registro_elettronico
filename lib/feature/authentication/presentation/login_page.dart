@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:registro_elettronico/core/data/remote/api/argo_client.dart';
+import 'package:registro_elettronico/core/data/remote/api/mastercom_client.dart';
 import 'package:registro_elettronico/core/data/remote/api/axios_client.dart';
 import 'package:registro_elettronico/core/data/remote/api/nuvola_client.dart';
 import 'package:registro_elettronico/core/infrastructure/app_injection.dart';
@@ -161,7 +162,8 @@ class _LoginPageState extends State<LoginPage> {
             autofillHints: [AutofillHints.username],
           ),
           if (widget.provider == RegistryProvider.axios ||
-              widget.provider == RegistryProvider.argoScuolaNext)
+              widget.provider == RegistryProvider.argoScuolaNext ||
+              widget.provider == RegistryProvider.mastercom)
             Padding(
               padding: const EdgeInsets.only(top: 16),
               child: TextField(
@@ -169,7 +171,9 @@ class _LoginPageState extends State<LoginPage> {
                 decoration: InputDecoration(
                   hintText: widget.provider == RegistryProvider.axios
                       ? 'Codice fiscale della scuola'
-                      : 'Codice scuola Argo (es. SGxxxxx)',
+                      : widget.provider == RegistryProvider.mastercom
+                          ? 'Sottodominio scuola (es. rosmini-tn)'
+                          : 'Codice scuola Argo (es. SGxxxxx)',
                 ),
               ),
             ),
@@ -209,6 +213,8 @@ class _LoginPageState extends State<LoginPage> {
                 _argoLogin(username, password);
               } else if (widget.provider == RegistryProvider.nuvola) {
                 _nuvolaLogin(username, password);
+              } else if (widget.provider == RegistryProvider.mastercom) {
+                _mastercomLogin(username, password);
               } else if (widget.provider == RegistryProvider.didUp) {
                 // Login OAuth2/PKCE via WebView: nessuna credenziale passa
                 // dall'app (vedi didup_pages.dart).
@@ -403,6 +409,42 @@ class _LoginPageState extends State<LoginPage> {
         _invalid = true;
         _erorrMessage =
             'Login Nuvola non riuscito: verifica le credenziali.';
+      });
+    }
+  }
+
+  /// Mastercom login: sottodominio scuola + username/password, then dashboard.
+  Future<void> _mastercomLogin(String username, String password) async {
+    final school = _schoolCodeController.text.trim();
+    if (school.isEmpty || username.isEmpty || password.isEmpty) {
+      setState(() {
+        _invalid = true;
+        _erorrMessage = 'Inserisci sottodominio scuola, nome utente e password.';
+      });
+      return;
+    }
+    setState(() => _invalid = false);
+    try {
+      final client = MastercomClient();
+      final session = await client.login(
+        apiUrl: school,
+        username: username,
+        password: password,
+      );
+      await ProviderSessionStore('mastercom_session').write(session.toMap());
+      if (!mounted) return;
+      Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => SimpleRegisterDashboardPage(
+          title: 'Mastercom',
+          load: () => mastercomDashboardLoader(client),
+        ),
+      ));
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _invalid = true;
+        _erorrMessage =
+            'Login Mastercom non riuscito: verifica sottodominio e credenziali.';
       });
     }
   }

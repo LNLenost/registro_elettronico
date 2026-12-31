@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../../core/data/remote/api/argo_client.dart';
+import '../../../core/data/remote/api/mastercom_client.dart';
 import '../../../core/data/remote/api/nuvola_client.dart';
 
 /// Generic JSON-blob session store backed by secure storage, shared by the
@@ -187,6 +188,63 @@ Future<SimpleDashboardData> nuvolaDashboardLoader(NuvolaClient client) async {
                     _firstField(n, const ['descrizione', 'testo']),
                     _firstField(n, const ['data']),
                   ].where((str) => str.isNotEmpty).join(' — '),
+                ))
+            .toList(),
+      ),
+    ],
+  );
+}
+
+/// Mastercom dashboard loader: voti e argomenti/compiti per materia.
+Future<SimpleDashboardData> mastercomDashboardLoader(
+    MastercomClient client) async {
+  final session = client.session;
+  final subjects = await client.fetchSubjects();
+  final grades = <Map<String, dynamic>>[];
+  final assignments = <Map<String, dynamic>>[];
+  for (final raw in subjects) {
+    final subject = Map<String, dynamic>.from(raw);
+    final id = _firstField(subject, const ['id', 'idMateria']);
+    if (id.isEmpty) continue;
+    final materia = _firstField(subject, const ['nome']);
+    for (final g in await client.fetchGrades(id)) {
+      final grade = Map<String, dynamic>.from(g)..['materia'] = materia;
+      grades.add(grade);
+    }
+    for (final a in await client.fetchAssignments(id)) {
+      final assignment = Map<String, dynamic>.from(a)..['materia'] = materia;
+      assignments.add(assignment);
+    }
+  }
+  String date(Map<String, dynamic> m) =>
+      _firstField(m, const ['data']).split(' ').first;
+  return SimpleDashboardData(
+    student: session?.fullName ?? '',
+    sections: [
+      SimpleDashboardSection(
+        'Voti',
+        grades
+            .map((v) => SimpleDashboardEntry(
+                  title: _firstField(v, const ['materia']),
+                  subtitle: [
+                    _firstField(v, const ['docente']),
+                    _firstField(v, const ['note']),
+                    date(v),
+                  ].where((s) => s.isNotEmpty).join(' — '),
+                  trailing: _firstField(v, const ['valore']),
+                ))
+            .toList(),
+      ),
+      SimpleDashboardSection(
+        'Compiti',
+        assignments
+            .map((a) => SimpleDashboardEntry(
+                  title: _firstField(a, const ['materia', 'modulo']),
+                  subtitle: [
+                    _firstField(a, const ['docente']),
+                    _firstField(a, const ['descrizione', 'assegnazioni']),
+                    date(a),
+                  ].where((s) => s.isNotEmpty).join(' — '),
                 ))
             .toList(),
       ),
