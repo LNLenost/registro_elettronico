@@ -1,7 +1,7 @@
 <div align="center">
   <img src="assets/icons/launcher_icon.png" alt="Registro Elettronico" width="96">
   <h1>Registro Elettronico</h1>
-  <p>Un client Flutter moderno per consultare il registro elettronico Classeviva.</p>
+  <p><b>Un’unica app per ogni registro elettronico d’Italia:</b> Classeviva (Spaggiari), Argo ScuolaNext, Nuvola (SissiWeb), Axios, DidUp e Mastercom — con più provider in arrivo.</p>
 
   <p>
     <a href="https://github.com/LNLenost/registro_elettronico"><img src="https://img.shields.io/badge/repository-LNLenost%2Fregistro__elettronico-181717?logo=github" alt="Repository GitHub"></a>
