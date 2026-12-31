@@ -72,10 +72,14 @@ post_install do |installer|
   # plugin regardless of build settings; patch the source header to a modular
   # import before the build copies it. ponytail: upgrade Firebase stack when
   # Flutter >= 3 lands in CI.
-  # ponytail: any plugin header pulling the non-modular Firebase umbrella
-  Dir.glob(File.join(File.dirname(__FILE__), '.symlinks/plugins/firebase_messaging/**/*.h')).each do |fm_header|
-    text = File.read(fm_header)
-    patched = text.sub('#import "Firebase.h"', '@import Firebase;')
-    File.write(fm_header, patched) unless patched == text
+  # ponytail: any header pulling the non-modular Firebase umbrella; both the
+  # plugin source and the Pods/Headers copy made before post_install runs
+  [File.join(File.dirname(__FILE__), '.symlinks/plugins/firebase_messaging'),
+   File.join(File.dirname(__FILE__), 'Pods/Headers/Public/firebase_messaging')].each do |base|
+    Dir.glob(File.join(base, '**/*.h')).each do |fm_header|
+      text = File.read(fm_header)
+      patched = text.sub('#import "Firebase.h"', '@import Firebase;')
+      File.write(fm_header, patched) unless patched == text
+    end
   end
 end
