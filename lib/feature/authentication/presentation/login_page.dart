@@ -10,6 +10,7 @@ import 'package:registro_elettronico/feature/authentication/data/model/login/par
 import 'package:registro_elettronico/feature/authentication/domain/model/login_request_domain_model.dart';
 import 'package:registro_elettronico/feature/authentication/domain/model/registry_provider.dart';
 import 'package:registro_elettronico/feature/authentication/presentation/bloc/authentication_bloc.dart';
+import 'package:registro_elettronico/feature/authentication/presentation/didup_pages.dart';
 import 'package:registro_elettronico/feature/authentication/presentation/help_page.dart';
 import 'package:registro_elettronico/feature/debug/presentation/debug_page.dart';
 import 'package:registro_elettronico/feature/navigator/navigator_page.dart';
@@ -199,19 +200,11 @@ class _LoginPageState extends State<LoginPage> {
               if (widget.provider == RegistryProvider.axios) {
                 _axiosLogin(username, password);
               } else if (widget.provider == RegistryProvider.didUp) {
-                showDialog<void>(
-                  context: context,
-                  builder: (_) => AlertDialog(
-                    title: const Text('didUP'),
-                    content: const Text(
-                      'Il collegamento didUP è stato preparato, ma il login OAuth2/PKCE non è ancora attivo.',
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: const Text('OK'),
-                      ),
-                    ],
+                // Login OAuth2/PKCE via WebView: nessuna credenziale passa
+                // dall'app (vedi didup_pages.dart).
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const DidUpLoginWebView(),
                   ),
                 );
               } else if (username != '' && password != '') {
