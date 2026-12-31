@@ -50,11 +50,12 @@ class _SplashScreenState extends State<SplashScreen> {
 
     // didUP ha una sessione OAuth propria, indipendente dal login ClasseViva.
     if (provider == RegistryProvider.didUp) {
+      final p = provider!;
       final session = await DidUpSessionStore(sl()).read();
       await Navigator.of(context).pushReplacement(NoAnimationMaterialPageRoute(
         builder: (context) => session != null
             ? DidUpDashboardPage(session: session)
-            : LoginPage(provider: provider),
+            : LoginPage(provider: p),
       ));
       return;
     }
@@ -62,11 +63,12 @@ class _SplashScreenState extends State<SplashScreen> {
     // Argo / Nuvola: sessione JSON in secure storage, ripristinata all'avvio.
     if (provider == RegistryProvider.argoScuolaNext ||
         provider == RegistryProvider.nuvola) {
+      final p = provider!;
       final storeKey = provider == RegistryProvider.argoScuolaNext
           ? 'argo_session'
           : 'nuvola_session';
       final saved = await ProviderSessionStore(storeKey).read();
-      Widget page = LoginPage(provider: provider);
+      Widget page = LoginPage(provider: p);
       if (saved != null) {
         try {
           if (provider == RegistryProvider.argoScuolaNext) {
@@ -86,7 +88,7 @@ class _SplashScreenState extends State<SplashScreen> {
           }
         } catch (_) {
           // ponytail: blob corrotto = nuovo login.
-          page = LoginPage(provider: provider);
+          page = LoginPage(provider: p);
         }
       }
       await Navigator.of(context).pushReplacement(NoAnimationMaterialPageRoute(
