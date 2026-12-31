@@ -138,9 +138,20 @@ footer{border-top:1px solid var(--line);padding:40px 0;color:#6f6f6f;font-size:1
       <p style="color:var(--muted)">Non è sul Play Store: si installa l'APK a mano, vale la pena.</p>
       <p class="meta">Gli APK sono firmati e pubblicati su GitHub Releases. Installazione: scarica, apri, consenti "origini sconosciute".</p>
     </div>
-    <a class="btn btn-accent" href="https://github.com/LNLenost/registro_elettronico/releases">Scarica dalla beta</a>
+    <a id="dl-beta" class="btn btn-accent" href="https://github.com/LNLenost/registro_elettronico/releases">Scarica dalla beta</a>
   </div>
 </section>
+
+<script>
+// ponytail: sempre l'ultima release GitHub (prerelease inclusa), APK firmato.
+fetch('https://api.github.com/repos/LNLenost/registro_elettronico/releases?per_page=1')
+  .then(r => r.json())
+  .then(rs => {
+    const apk = rs[0] && (rs[0].assets || []).find(a => a.name === 'app-release.apk');
+    if (apk) document.getElementById('dl-beta').href = apk.browser_download_url;
+  })
+  .catch(() => {});
+</script>
 
 <footer class="wrap">
   <p><b>Registro Elettronico</b> non è il registro ufficiale. Le schermate usano nomi e voti inventati.</p>
