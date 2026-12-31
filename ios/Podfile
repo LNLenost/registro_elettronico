@@ -78,7 +78,7 @@ post_install do |installer|
    File.join(File.dirname(__FILE__), 'Pods/Headers/Public/firebase_messaging')].each do |base|
     Dir.glob(File.join(base, '**/*.h')).each do |fm_header|
       text = File.read(fm_header)
-      patched = text.sub('#import "Firebase.h"', '@import Firebase;')
+      patched = text.sub('#import <Firebase/Firebase.h>', '@import Firebase;')
       File.write(fm_header, patched) unless patched == text
     end
   end
