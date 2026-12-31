@@ -70,6 +70,7 @@ class ArgoClient {
   void setSession(ArgoSession session) => _session = session;
 
   Map<String, String> _headers({
+    String? codMin,
     String? userId,
     String? pwd,
   }) {
