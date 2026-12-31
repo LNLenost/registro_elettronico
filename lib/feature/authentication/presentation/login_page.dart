@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:registro_elettronico/core/data/remote/api/argo_client.dart';
 import 'package:registro_elettronico/core/data/remote/api/axios_client.dart';
+import 'package:registro_elettronico/core/data/remote/api/nuvola_client.dart';
 import 'package:registro_elettronico/core/infrastructure/app_injection.dart';
 import 'package:registro_elettronico/core/infrastructure/localizations/app_localizations.dart';
 import 'package:registro_elettronico/core/infrastructure/notification/fcm_service.dart';
@@ -11,6 +13,7 @@ import 'package:registro_elettronico/feature/authentication/domain/model/login_r
 import 'package:registro_elettronico/feature/authentication/domain/model/registry_provider.dart';
 import 'package:registro_elettronico/feature/authentication/presentation/bloc/authentication_bloc.dart';
 import 'package:registro_elettronico/feature/authentication/presentation/didup_pages.dart';
+import 'package:registro_elettronico/feature/authentication/presentation/simple_register_dashboard.dart';
 import 'package:registro_elettronico/feature/authentication/presentation/help_page.dart';
 import 'package:registro_elettronico/feature/debug/presentation/debug_page.dart';
 import 'package:registro_elettronico/feature/navigator/navigator_page.dart';
@@ -157,13 +160,16 @@ class _LoginPageState extends State<LoginPage> {
             ),
             autofillHints: [AutofillHints.username],
           ),
-          if (widget.provider == RegistryProvider.axios)
+          if (widget.provider == RegistryProvider.axios ||
+              widget.provider == RegistryProvider.argoScuolaNext)
             Padding(
               padding: const EdgeInsets.only(top: 16),
               child: TextField(
                 controller: _schoolCodeController,
-                decoration: const InputDecoration(
-                  hintText: 'Codice fiscale della scuola',
+                decoration: InputDecoration(
+                  hintText: widget.provider == RegistryProvider.axios
+                      ? 'Codice fiscale della scuola'
+                      : 'Codice scuola Argo (es. SGxxxxx)',
                 ),
               ),
             ),
@@ -199,6 +205,10 @@ class _LoginPageState extends State<LoginPage> {
 
               if (widget.provider == RegistryProvider.axios) {
                 _axiosLogin(username, password);
+              } else if (widget.provider == RegistryProvider.argoScuolaNext) {
+                _argoLogin(username, password);
+              } else if (widget.provider == RegistryProvider.nuvola) {
+                _nuvolaLogin(username, password);
               } else if (widget.provider == RegistryProvider.didUp) {
                 // Login OAuth2/PKCE via WebView: nessuna credenziale passa
                 // dall'app (vedi didup_pages.dart).
@@ -321,6 +331,78 @@ class _LoginPageState extends State<LoginPage> {
       setState(() {
         _invalid = true;
         _erorrMessage = 'Errore di rete verso Axios: verifica la connessione.';
+      });
+    }
+  }
+
+  /// Argo ScuolaNext login: school code + username/password, then dashboard.
+  Future<void> _argoLogin(String username, String password) async {
+    final school = _schoolCodeController.text.trim();
+    final missing = <String>[
+      if (school.isEmpty) 'codice della scuola',
+      if (username.isEmpty) 'nome utente',
+      if (password.isEmpty) 'password',
+    ];
+    if (missing.isNotEmpty) {
+      setState(() {
+        _invalid = true;
+        _erorrMessage = 'Inserisci: ${missing.join(', ')}';
+      });
+      return;
+    }
+    setState(() => _invalid = false);
+    try {
+      final client = ArgoClient();
+      final session = await client.login(
+        codMin: school,
+        username: username,
+        password: password,
+      );
+      await ProviderSessionStore('argo_session').write(session.toMap());
+      if (!mounted) return;
+      Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => SimpleRegisterDashboardPage(
+          title: 'Argo ScuolaNext',
+          load: () => argoDashboardLoader(client),
+        ),
+      ));
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _invalid = true;
+        _erorrMessage =
+            'Login Argo non riuscito: verifica codice scuola e credenziali.';
+      });
+    }
+  }
+
+  /// Nuvola (Madisoft) login: username/password, JWT, then dashboard.
+  Future<void> _nuvolaLogin(String username, String password) async {
+    if (username.isEmpty || password.isEmpty) {
+      setState(() {
+        _invalid = true;
+        _erorrMessage = 'Inserisci nome utente e password.';
+      });
+      return;
+    }
+    setState(() => _invalid = false);
+    try {
+      final client = NuvolaClient();
+      final session = await client.login(username: username, password: password);
+      await ProviderSessionStore('nuvola_session').write(session.toMap());
+      if (!mounted) return;
+      Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => SimpleRegisterDashboardPage(
+          title: 'Nuvola',
+          load: () => nuvolaDashboardLoader(client),
+        ),
+      ));
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _invalid = true;
+        _erorrMessage =
+            'Login Nuvola non riuscito: verifica le credenziali.';
       });
     }
   }

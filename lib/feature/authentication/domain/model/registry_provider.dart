@@ -3,6 +3,8 @@ enum RegistryProvider {
   didUp,
   axios,
   classeVivaDocente,
+  argoScuolaNext,
+  nuvola,
 }
 
 extension RegistryProviderValue on RegistryProvider {
@@ -16,6 +18,10 @@ extension RegistryProviderValue on RegistryProvider {
         return 'axios';
       case RegistryProvider.classeVivaDocente:
         return 'classeviva_docente';
+      case RegistryProvider.argoScuolaNext:
+        return 'argoscuolanext';
+      case RegistryProvider.nuvola:
+        return 'nuvola';
     }
   }
 
@@ -29,6 +35,10 @@ extension RegistryProviderValue on RegistryProvider {
         return 'Axios Italia';
       case RegistryProvider.classeVivaDocente:
         return 'ClasseViva (SPID/CIE)';
+      case RegistryProvider.argoScuolaNext:
+        return 'Argo ScuolaNext';
+      case RegistryProvider.nuvola:
+        return 'Nuvola (SissiWeb)';
     }
   }
 
@@ -44,6 +54,10 @@ RegistryProvider? registryProviderFromStorage(String? value) {
       return RegistryProvider.axios;
     case 'classeviva_docente':
       return RegistryProvider.classeVivaDocente;
+    case 'argoscuolanext':
+      return RegistryProvider.argoScuolaNext;
+    case 'nuvola':
+      return RegistryProvider.nuvola;
     default:
       return null;
   }

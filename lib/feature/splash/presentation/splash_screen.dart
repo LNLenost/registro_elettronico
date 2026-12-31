@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:registro_elettronico/core/data/remote/api/argo_client.dart';
+import 'package:registro_elettronico/core/data/remote/api/nuvola_client.dart';
 import 'package:registro_elettronico/core/infrastructure/app_injection.dart';
 import 'package:registro_elettronico/core/presentation/custom/no_animation_route.dart';
 import 'package:registro_elettronico/feature/authentication/data/datasource/didup_session_store.dart';
@@ -6,7 +8,9 @@ import 'package:registro_elettronico/feature/authentication/data/datasource/regi
 import 'package:registro_elettronico/feature/authentication/domain/model/registry_provider.dart';
 import 'package:registro_elettronico/feature/authentication/domain/repository/authentication_repository.dart';
 import 'package:registro_elettronico/feature/authentication/presentation/didup_pages.dart';
+import 'package:registro_elettronico/feature/authentication/presentation/login_page.dart';
 import 'package:registro_elettronico/feature/authentication/presentation/registry_provider_page.dart';
+import 'package:registro_elettronico/feature/authentication/presentation/simple_register_dashboard.dart';
 import 'package:registro_elettronico/feature/docente/data/docente_session_store.dart';
 import 'package:registro_elettronico/feature/docente/presentation/docente_navigator_page.dart';
 import 'package:registro_elettronico/feature/docente/presentation/docente_login_page.dart';
@@ -51,6 +55,42 @@ class _SplashScreenState extends State<SplashScreen> {
         builder: (context) => session != null
             ? DidUpDashboardPage(session: session)
             : LoginPage(provider: provider),
+      ));
+      return;
+    }
+
+    // Argo / Nuvola: sessione JSON in secure storage, ripristinata all'avvio.
+    if (provider == RegistryProvider.argoScuolaNext ||
+        provider == RegistryProvider.nuvola) {
+      final storeKey = provider == RegistryProvider.argoScuolaNext
+          ? 'argo_session'
+          : 'nuvola_session';
+      final saved = await ProviderSessionStore(storeKey).read();
+      Widget page = LoginPage(provider: provider);
+      if (saved != null) {
+        try {
+          if (provider == RegistryProvider.argoScuolaNext) {
+            final client = ArgoClient()
+              ..setSession(ArgoSession.fromMap(saved));
+            page = SimpleRegisterDashboardPage(
+              title: 'Argo ScuolaNext',
+              load: () => argoDashboardLoader(client),
+            );
+          } else {
+            final client = NuvolaClient()
+              ..setSession(NuvolaSession.fromMap(saved));
+            page = SimpleRegisterDashboardPage(
+              title: 'Nuvola',
+              load: () => nuvolaDashboardLoader(client),
+            );
+          }
+        } catch (_) {
+          // ponytail: blob corrotto = nuovo login.
+          page = LoginPage(provider: provider);
+        }
+      }
+      await Navigator.of(context).pushReplacement(NoAnimationMaterialPageRoute(
+        builder: (context) => page,
       ));
       return;
     }

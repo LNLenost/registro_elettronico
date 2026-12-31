@@ -52,6 +52,16 @@ class RegistryProviderPage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             OutlinedButton(
+              onPressed: () => _select(context, RegistryProvider.argoScuolaNext),
+              child: const Text('Argo ScuolaNext'),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: () => _select(context, RegistryProvider.nuvola),
+              child: const Text('Nuvola (SissiWeb)'),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton(
               onPressed: () =>
                   _select(context, RegistryProvider.classeVivaDocente),
               child: Text(docenteText(context, 'docente_provider_button')),

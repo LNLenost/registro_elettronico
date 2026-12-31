@@ -58,6 +58,7 @@ jobs:
       - run: flutter test test/theme_event_test.dart
       - run: flutter test test/myprof_api_test.dart
       - run: flutter test test/axios_client_test.dart
+      - run: flutter test test/argo_nuvola_client_test.dart
       - run: flutter test test/background_sync_test.dart
       - run: flutter test test/notice_read_status_test.dart
       - run: flutter test test/noticeboard_attachment_path_test.dart
