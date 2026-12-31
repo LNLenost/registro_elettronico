@@ -65,14 +65,17 @@ post_install do |installer|
     flutter_additional_ios_build_settings(target)
     target.build_configurations.each do |config|
       config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '12.0'
-      # firebase_messaging 10.0.7 includes non-modular "Firebase.h" from its
-      # framework header; Xcode 16.4 treats it as error (-Werror). ponytail:
-      # allow non-modular includes instead of upgrading the Firebase stack
-      # (upgrade needs Flutter >= 3, CI pins 2.5.3).
       config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
-      config.build_settings['CLANG_ENABLE_EXPLICIT_MODULES'] = 'NO'
-      # Xcode 16.4 clang reports it as -Werror regardless of the build setting
-      config.build_settings['OTHER_CFLAGS'] = '$(inherited) -Wno-non-modular-include-in-framework-module'
     end
+  end
+  # Xcode 16.4 rejects "#import Firebase.h" from the framework module of the
+  # plugin regardless of build settings; patch the source header to a modular
+  # import before the build copies it. ponytail: upgrade Firebase stack when
+  # Flutter >= 3 lands in CI.
+  fm_header = File.expand_path('.symlinks/plugins/firebase_messaging/ios/Classes/FLTFirebaseMessagingPlugin.h', File.dirname(__FILE__))
+  if File.exist?(fm_header)
+    text = File.read(fm_header)
+    patched = text.sub('#import "Firebase.h"', '@import Firebase;')
+    File.write(fm_header, patched) unless patched == text
   end
 end
