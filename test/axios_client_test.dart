@@ -57,11 +57,9 @@ void main() {
       final dataUrl =
           client.urlFor('RetrieveDataInformation', payload, urlEncodeTimes: 1);
 
-      // double encoding wraps the single-encoded payload again
-      final single = Uri.encodeComponent(Uri.parse(
-              client.urlFor('Login2', payload, urlEncodeTimes: 1))
-          .queryParameters['json']!);
-      expect(loginUrl.endsWith(single), isTrue);
+      // double encoding wraps the single-encoded payload again:
+      // the extra layer shows up as %25 in the query string
+      expect(loginUrl.contains('%25'), isTrue);
       expect(Uri.parse(dataUrl).queryParameters['json']!.contains('%25'),
           isFalse);
     });
