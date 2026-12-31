@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Registro Elettronico — La scuola, in ordine.</title>
+<meta name="description" content="Voti, compiti, assenze e orario in un posto solo. Client non ufficiale per Classeviva, gratuito e senza pubblicità.">
+<style>
+:root{
+  --bg:#0a0a0a; --card:#0f0f0f; --card2:#161616; --line:#242424;
+  --txt:#f2f2f2; --muted:#9a9a9a; --accent:#ffd54f; --green:#66bb6a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+header{position:sticky;top:0;z-index:9;background:rgba(10,10,10,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700}
+.logo img{width:28px;height:28px;border-radius:7px}
+nav{display:flex;gap:22px;align-items:center;font-size:15px}
+nav a{text-decoration:none;color:var(--muted)}
+nav a:hover{color:var(--txt)}
+.btn{display:inline-block;padding:11px 22px;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px}
+.btn-accent{background:var(--accent);color:#111}
+.btn-out{border:1px solid var(--line);color:var(--txt)}
+.hero{padding:90px 0 60px;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.hero h1{font-size:56px;line-height:1.05;letter-spacing:-.02em}
+.hero h1 span{color:var(--accent)}
+.hero p.sub{margin:18px 0 28px;color:var(--muted);font-size:18px;max-width:460px}
+.hero .cta{display:flex;gap:14px;flex-wrap:wrap}
+.disc{margin-top:16px;font-size:12.5px;color:#6f6f6f;max-width:440px}
+.phones{position:relative;height:520px}
+.phone{position:absolute;width:250px;height:510px;border-radius:34px;background:#000;border:3px solid #2c2c2c;box-shadow:0 30px 70px rgba(0,0,0,.6);overflow:hidden}
+.phone:nth-child(1){left:0;top:40px;transform:rotate(-5deg);z-index:1}
+.phone:nth-child(2){left:50%;transform:translateX(-50%);z-index:2}
+.phone:nth-child(3){right:0;top:60px;transform:rotate(5deg);z-index:1}
+.scr{height:100%;background:#0a0a0a;color:#eee;font-size:12px;padding:14px 12px;overflow:hidden}
+.scr .bar{display:flex;justify-content:space-between;color:#888;font-size:11px;margin-bottom:12px}
+.scr h3{font-size:15px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:10px;padding:9px 11px;margin-bottom:7px}
+.row .dot{width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:8px;display:inline-block}
+.row .sx{display:flex;align-items:center}
+.row b{font-size:14px}
+.cardy{background:var(--accent);color:#111;border-radius:12px;padding:10px 12px;font-weight:600;margin:8px 0}
+.stat{background:var(--card);border-radius:12px;padding:12px;margin-bottom:8px}
+.stat .n{font-size:22px;font-weight:700}
+.stat .l{color:#999;font-size:11px}
+section{padding:70px 0}
+h2{font-size:34px;margin-bottom:36px;letter-spacing:-.01em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.f h3{font-size:17px;margin-bottom:8px}
+.f p{color:var(--muted);font-size:14.5px}
+.beta{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:34px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.beta .meta{color:#6f6f6f;font-size:12.5px;margin-top:12px}
+footer{border-top:1px solid var(--line);padding:40px 0;color:#6f6f6f;font-size:13px}
+@media(max-width:900px){
+ .hero{grid-template-columns:1fr;padding-top:50px}
+ .hero h1{font-size:40px}
+ .phones{display:none}
+ header nav a:nth-child(n+3){display:none}
+ .beta{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo"><img src="icon.png" alt="">Registro Elettronico</div>
+  <nav>
+    <a href="#funzioni">Funzioni</a>
+    <a href="#beta">Beta Android</a>
+    <a href="https://github.com/LNLenost/registro_elettronico">GitHub</a>
+    <a class="btn btn-accent" href="#beta">Scarica</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<div class="hero">
+  <div>
+    <h1>La scuola,<br><span>in ordine.</span></h1>
+    <p class="sub">Voti, compiti, assenze e orario in un posto solo. Un client non ufficiale per Classeviva, gratuito e senza pubblicità.</p>
+    <div class="cta">
+      <a class="btn btn-accent" href="#beta">Prova la beta Android</a>
+      <a class="btn btn-out" href="https://github.com/LNLenost/registro_elettronico">Vedi su GitHub</a>
+    </div>
+    <p class="disc">Progetto non ufficiale, non affiliato a Spaggiari/ClasseViva né ad altri registri di scuole.</p>
+  </div>
+  <div class="phones">
+    <div class="phone"><div class="scr">
+      <div class="bar"><span>9:41</span><span>Lun 4 gen</span></div>
+      <h3>Voti</h3>
+      <div class="row"><span class="sx"><span class="dot"></span>Italiano</span><b>6,5</b></div>
+      <div class="row"><span class="sx"><span class="dot"></span>Matematica</span><b>7,0</b></div>
+      <div class="row"><span class="sx"><span class="dot"></span>Latino</span><b>5,5</b></div>
+      <div class="row"><span class="sx"><span class="dot"></span>Informatica</span><b>8,0</b></div>
+      <div class="stat"><div class="l">Media del trimestre</div><div class="n">6,79</div></div>
+    </div></div>
+    <div class="phone"><div class="scr">
+      <div class="bar"><span>9:41</span><span>Lun 4 gen</span></div>
+      <h3>Ciao Marco 👋</h3>
+      <div class="stat"><div class="l">Media</div><div class="n">6,79</div></div>
+      <div class="stat"><div class="l">Assenze</div><div class="n">3</div></div>
+      <div class="cardy">Prossima verifica: Latino</div>
+      <div class="row"><span class="sx"><span class="dot"></span>Compiti di oggi</span><b>2</b></div>
+    </div></div>
+    <div class="phone"><div class="scr">
+      <div class="bar"><span>9:41</span><span>Lun 4 gen</span></div>
+      <h3>Assenze</h3>
+      <div class="row"><span class="sx"><span class="dot"></span>Ore rimaste</span><b>41</b></div>
+      <div class="row"><span class="sx"><span class="dot"></span>Da giustificare</span><b>1</b></div>
+      <div class="stat"><div class="l">Ritardi</div><div class="n">2</div></div>
+    </div></div>
+  </div>
+</div>
+
+<section id="render" style="text-align:center">
+  <h2>L'app, per davvero</h2>
+  <img src="real-render.jpg" alt="Schermate reali di Registro Elettronico" style="max-width:720px;width:100%;border-radius:18px">
+</section>
+
+<section id="funzioni">
+  <h2>Che cosa fa</h2>
+  <div class="grid">
+    <div class="f"><h3>Voti e medie</h3><p>La media di ogni materia, quanto pesa ciascun voto e la media generale sempre sotto mano.</p></div>
+    <div class="f"><h3>Compiti e lezioni</h3><p>Cosa c'è da fare giorno per giorno, con le ultime lezioni annotate in un tocco.</p></div>
+    <div class="f"><h3>Assenze sotto controllo</h3><p>Le ore che restano e quelle da giustificare. Fa fede il registro della scuola.</p></div>
+    <div class="f"><h3>Orario e agenda</h3><p>L'orario della settimana e gli avvisi della giornata, salvati anche offline.</p></div>
+    <div class="f"><h3>100% personalizzabile</h3><p>Temi, colori e layout: l'app si veste come vuoi tu.</p></div>
+    <div class="f"><h3>Open source</h3><p>Tutto il codice è pubblico su GitHub. Nessuna pubblicità, nessun dato venduto.</p></div>
+  </div>
+</section>
+
+<section id="beta">
+  <div class="beta">
+    <div>
+      <h2 style="margin-bottom:10px">Beta per Android</h2>
+      <p style="color:var(--muted)">Non è sul Play Store: si installa l'APK a mano, vale la pena.</p>
+      <p class="meta">Gli APK sono firmati e pubblicati su GitHub Releases. Installazione: scarica, apri, consenti "origini sconosciute".</p>
+    </div>
+    <a class="btn btn-accent" href="https://github.com/LNLenost/registro_elettronico/releases">Scarica dalla beta</a>
+  </div>
+</section>
+
+<footer class="wrap">
+  <p><b>Registro Elettronico</b> non è il registro ufficiale. Le schermate usano nomi e voti inventati.</p>
+  <p>Fork aggiornato di Registro Elettronico di Riccardo Calligaro · Licenza CC BY-NC-SA 4.0 · <a href="https://github.com/LNLenost/registro_elettronico">GitHub</a></p>
+</footer>
+</main>
+</body>
+</html>

@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -57,6 +57,7 @@ jobs:
       - run: flutter test test/notification_preferences_test.dart
       - run: flutter test test/theme_event_test.dart
       - run: flutter test test/myprof_api_test.dart
+      - run: flutter test test/axios_client_test.dart
       - run: flutter test test/background_sync_test.dart
       - run: flutter test test/notice_read_status_test.dart
       - run: flutter test test/noticeboard_attachment_path_test.dart
@@ -96,7 +97,15 @@ jobs:
       - name: Install compatible Android NDK
         env:
           SKIP_JDK_VERSION_CHECK: true
-        run: /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "ndk;20.1.5948944"
+        run: |
+          # ponytail: sdkmanager needs Java 17, legacy Gradle build needs 11 — swap in and out
+          for j in /usr/lib/jvm/*; do
+            if "$j/bin/java" -version 2>&1 | grep -q 'version "17'; then
+              export JAVA_HOME="$j"; export PATH="$j/bin:$PATH"; break
+            fi
+          done
+          echo "JAVA_HOME=$JAVA_HOME"
+          /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "ndk;20.1.5948944"
       - name: Use API 35 resource linker
         run: printf '\nandroid.aapt2FromMavenOverride=%s\n' "$ANDROID_HOME/build-tools/35.0.0/aapt2" >> android/gradle.properties
       - run: flutter build apk --debug
