@@ -79,6 +79,11 @@ h2{font-size:38px;margin-bottom:14px;letter-spacing:-.02em;font-weight:800}
 
 .shot{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:14px;text-align:center}
 .shot img{max-width:760px;width:100%;border-radius:14px}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.shots figure{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;transition:transform .15s,border-color .15s}
+.shots figure:hover{transform:translateY(-3px);border-color:rgba(255,183,72,.4)}
+.shots img{width:100%;border-radius:12px;display:block}
+.shots figcaption{color:var(--muted);font-size:13px;margin-top:10px}
 
 .beta{background:linear-gradient(135deg,rgba(255,183,72,.12),rgba(255,107,107,.10));border:1px solid rgba(255,183,72,.3);border-radius:24px;padding:40px;display:grid;grid-template-columns:1fr auto;gap:26px;align-items:center}
 .beta .meta{color:#8a8a96;font-size:12.5px;margin-top:12px}
@@ -152,6 +157,16 @@ footer a{color:var(--muted)}
 <section id="render" style="padding-top:20px">
   <div class="shot">
     <img src="real-render.jpg" alt="Schermate reali di Registro Elettronico">
+  </div>
+</section>
+
+<section id="screens">
+  <h2>Schermate vere</h2>
+  <p class="lead">Niente mockup: queste sono le schermate reali dell'app, con i dati veri dell'account.</p>
+  <div class="shots">
+    <figure><img src="shot-home.jpg" alt="Home: ultimi voti, lezioni e orario" loading="lazy"><figcaption>Home — voti, lezioni e orario a colpo d'occhio</figcaption></figure>
+    <figure><img src="shot-voti.jpg" alt="Voti: media, grafico e andamento per materia" loading="lazy"><figcaption>Voti — media 7.37, grafico e margine di sicurezza per materia</figcaption></figure>
+    <figure><img src="shot-compiti.jpg" alt="Compiti: filtro per stato e scadenze" loading="lazy"><figcaption>Compiti — filtro per stato, scadenze e spunta al completamento</figcaption></figure>
   </div>
 </section>
 
