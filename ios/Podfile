@@ -55,7 +55,7 @@ end
 
 target 'Runner' do
   use_frameworks!
-  use_modular_headers!
+  # no use_modular_headers!: not supported by Firebase pods (paulb777/firebase#13698)
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
 end
