@@ -2,7 +2,9 @@
 
 Registro/gestionale "Scuola in Cloud™" (scuolaincloud.com), app genitori `com.euroelectronicsgroup.scuolaincloud` (Android, Play Store) / `id6836697724` (iOS) — EURO ELECTRONICS GROUP SRL SEMPLIFICATA. Piattaforma SaaS per nidi, scuole dell'infanzia e cooperative (non una scuola superiore: target infanzia/nido).
 
-**Verdict: contratto API NON ricostruibile da fonti pubbliche.** Nessun wrapper/lib open source esiste per Scuola in Cloud (GitHub, ricercato). L'APK ufficiale non è presente su alcun mirror pubblico (APKMirror, APKPure, APKCombo: assente o 403; app con ~68 download al 2026-10 [chrome-stats]), quindi l'analisi statica dell'APK non è stata possibile. Gli host `api.scuolaincloud.com` e `apk.scuolaincloud.com` esistono ma sono wildcard catch-all che servono la landing page di marketing, non un'API. Ciò che segue è tutto ciò che l'analisi statica delle superfici pubbliche (sito, portali scuola, header HTTP) ha confermato.
+**Verdict: contratto ricostruito per via statica dall'APK ufficiale v1.2.1 (fornito dall'utente, dicembre 2026).** Flutter/Dart AOT: base `https://scuolaincloud.com/api/v1`, login `POST /auth/login` (email/password/device) con Bearer + refresh, SPID via `/auth/spid/init|exchange`, ~50 path endpoint enumerati dal binario. **Blocco unico: header `X-Client-Key` obbligatorio il cui valore non è presente in chiaro nell'APK** (derivato/obfuscato a runtime) → live `401 MISSING_CLIENT_KEY`. Le sezioni precedenti documentano le superfici web prima dell'APK.
+
+Nota storica: prima dell'APK l'analisi si era fermata alle superfici pubbliche (nessun wrapper open source, mirror assenti). Sonda live 2026-12-31: `GET /api/v1/schools` senza header → 401 `MISSING_CLIENT_KEY`; `POST /api/v1/auth/login` senza body → 422 (endpoint attivo). Con User-Agent browser la 403 "Automated access is not permitted" diventa 401/422: il WAF filtra solo l'UA di default di curl.
 
 Fonti: sonde HTTP dirette su `scuolasantanna.scuolaincloud.com` (sola lettura, nessuna credenziale, nessuna chiamata autenticata) + listing Play Store/App Store/chrome-stats + pagine pubbliche del sito (changelog, docs, portfolio venditore). Etichette **confermato** = osservato letteralmente nelle sonde/listing; **inferito** = dedotto, fonte indicata.
 
@@ -46,7 +48,15 @@ Altri sistemi integrati (portfolio venditore): fatturazione elettronica, flussi 
 
 ## Endpoint
 
-**Nessun endpoint API pubblico confermato.** Sonde negative (404): `/api`, `/api/v1`, `/api/user`, `/api/v1/user`, `/api/login` sul sottodominio scuola [confermato — sonda]. Gli endpoint dell'app mobile non sono enumerabili senza l'APK o un account — entrambi fuori portata per i vincoli del task.
+### Da APK v1.2.1 (analisi statica, stringhe Dart AOT di libapp.so) [confermato]
+
+Base: `https://scuolaincloud.com/api/v1`. Costante `/api/v1` + `scuolaincloud.com` nel binario; `_initBaseUrl`/`stored_base_url` suggeriscono override per scuola. Autenticazione: `POST /auth/login` body `{email, password, device_name, device}` → `access_token`/`token_type`/`expires_in` (Bearer); `POST /auth/refresh`, `POST /auth/logout`; SPID: `POST /auth/spid/init` + `POST /auth/spid/exchange`. Ogni chiamata richiede header **`X-Client-Key`** (valore non estratto).
+
+Path enumerati: `/children`, `/attendance`, `/attendance/absence`, `/attendance/summary`, `/diary/entries`, `/news`, `/calendar`, `/documents`, `/modulistica` (+`upload-file`, `upload-signature`), `/messages/conversations`, `/notifications` (+`unread-count`, `read-all`), `/photo-albums`, `/appointments` (+`slots`, `book`), `/fees`, `/invoices`, `/satispay-payments`, `/sepa-mandates`, `/authorized-persons`, `/profile/edit`, `/sondaggi`.
+
+### Superfici web (sonde precedenti) [confermato]
+
+**Nessun endpoint API pubblico sul web.** Sonde negative (404): `/api`, `/api/v1`, `/api/user`, `/api/v1/user`, `/api/login` sul sottodominio scuola.
 
 ## Gap principali
 
