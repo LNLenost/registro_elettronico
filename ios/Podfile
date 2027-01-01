@@ -57,6 +57,13 @@ target 'Runner' do
   use_frameworks!
   # no use_modular_headers!: not supported by Firebase pods (paulb777/firebase#13698)
 
+  # firebase_messaging 10.0.7 pins Firebase iOS SDK 8.6.0 exactly; the committed
+  # Podfile.lock was generated against an older stack. Pin here so `pod update
+  # Firebase/...` on CI resolves deterministically instead of drifting to 11.x.
+  pod 'Firebase/Analytics', '8.6.0'
+  pod 'Firebase/Crashlytics', '8.6.0'
+  pod 'Firebase/Messaging', '8.6.0'
+
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
 end
 

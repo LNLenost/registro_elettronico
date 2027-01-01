@@ -26,11 +26,10 @@ jobs:
           path.write_text(source.replace("File.exists?", "File.exist?"))
           PY
       - run: flutter pub get
-      # No pod update: the committed ios/Podfile.lock pins Firebase 7.3.x,
-      # which is what firebase_messaging 10.0.7 was built against. Re-resolving
-      # to the latest Firebase breaks the build (missing FIRMessagingDelegate).
-      # --repo-update refreshes the specs index only; the lock is respected.
-      - run: cd ios && pod install --repo-update
+      # firebase_messaging 10.0.7 pins Firebase iOS SDK 8.6.0; the committed
+      # Podfile.lock is stale (7.3.0). Podfile pins 8.6.0 exactly, so this
+      # `pod update` resolves deterministically and never drifts to 11.x.
+      - run: cd ios && pod update Firebase/Analytics Firebase/Crashlytics Firebase/Messaging
       - run: flutter test test/noticeboard_filter_test.dart
       - run: flutter test test/absences_filter_test.dart
       - run: flutter test test/navigation_config_test.dart
