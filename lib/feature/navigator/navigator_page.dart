@@ -14,6 +14,7 @@ import 'package:registro_elettronico/feature/home/home_page.dart';
 import 'package:registro_elettronico/feature/navigator/more_page.dart';
 import 'package:registro_elettronico/feature/noticeboard/presentation/noticeboard_page.dart';
 import 'package:registro_elettronico/utils/constants/preferences_constants.dart';
+import 'package:registro_elettronico/utils/app_update_checker.dart';
 import 'package:registro_elettronico/utils/navigation_config.dart';
 import 'package:registro_elettronico/utils/update_manager.dart';
 
@@ -50,6 +51,9 @@ class _NavigatorPageState extends State<NavigatorPage> {
   Future<void> _initialUpdate() async {
     await srUpdateManager!.checkForUpdates();
     await BackgroundSync.schedule();
+    if (mounted) {
+      await AppUpdateChecker.check(context);
+    }
   }
 
   Future<void> _openWidgetRoute() async {
