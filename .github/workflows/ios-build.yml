@@ -29,6 +29,8 @@ jobs:
       # No pod update: the committed ios/Podfile.lock pins Firebase 7.3.x,
       # which is what firebase_messaging 10.0.7 was built against. Re-resolving
       # to the latest Firebase breaks the build (missing FIRMessagingDelegate).
+      # --repo-update refreshes the specs index only; the lock is respected.
+      - run: cd ios && pod install --repo-update
       - run: flutter test test/noticeboard_filter_test.dart
       - run: flutter test test/absences_filter_test.dart
       - run: flutter test test/navigation_config_test.dart
