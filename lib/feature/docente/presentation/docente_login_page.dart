@@ -45,6 +45,10 @@ class _DocenteLoginPageState extends State<DocenteLoginPage> {
     if (Platform.isAndroid) {
       WebView.platform = SurfaceAndroidWebView();
     }
+    // Start every attempt from a clean SAML state: a stale gateway session
+    // (cookie) can make the MIM gateway re-insert an already-persisted
+    // authentication row -> "Errore operazione, codice errore 03".
+    WebViewCookies.clear();
     if (widget.message != null) {
       WidgetsBinding.instance!
           .addPostFrameCallback((_) => _showMessage(widget.message!));
@@ -183,7 +187,12 @@ class _DocenteLoginPageState extends State<DocenteLoginPage> {
     // starting; only pages that actually loaded are inspected.
     if (url != _startedUrl) return;
     final uri = Uri.tryParse(url);
-    if (uri == null || uri.host != 'web.spaggiari.eu') return;
+    if (uri == null) return;
+    if (uri.host.endsWith('.istruzione.it')) {
+      await _checkGatewayError();
+      return;
+    }
+    if (uri.host != 'web.spaggiari.eu') return;
 
     if (uri.path == DocenteWebConfig.profileChoicePath &&
         uri.queryParameters.containsKey('state')) {
@@ -214,6 +223,23 @@ class _DocenteLoginPageState extends State<DocenteLoginPage> {
     _loginOpened = true;
     _log('opening SPID/CIE login', DocenteWebConfig.spidLoginUrl);
     _controller?.loadUrl(DocenteWebConfig.spidLoginUrl);
+  }
+
+  /// The MIM SPID/CIE gateway ("Errore operazione, codice errore 03") fails
+  /// on its own servers — a Hibernate constraint violation we cannot fix. Tell
+  /// the user what it means instead of leaving a silent error page.
+  Future<void> _checkGatewayError() async {
+    try {
+      final raw = await _controller!.evaluateJavascript(
+        'document.body && '
+        'document.body.innerText.indexOf("Errore operazione") !== -1',
+      );
+      if (raw == 'true') {
+        _showMessage(docenteText(context, 'docente_gateway_error'));
+      }
+    } catch (e) {
+      _log('cannot inspect gateway page: $e', '');
+    }
   }
 
   /// The user picks the profile on Spaggiari's own choice page (each choice
